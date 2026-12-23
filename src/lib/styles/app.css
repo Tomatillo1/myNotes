@@ -3913,3 +3913,33 @@
 		line-height: 1.45;
 	}
 }
+
+@layer components {
+	/* Fenêtre à saisie (scan, photos) : fermeture par la croix seulement */
+	.sheet-x {
+		position: sticky;
+		top: 0;
+		z-index: 2;
+		width: 36px;
+		height: 36px;
+		margin: 2px -8px -38px auto;
+		display: grid;
+		place-items: center;
+		border: 0;
+		border-radius: 50%;
+		background: var(--surface);
+		color: var(--text);
+		cursor: pointer;
+	}
+	.sheet-x svg {
+		width: 18px;
+		height: 18px;
+		fill: none;
+	}
+	.grab-zone.hidden {
+		visibility: hidden;
+	}
+	.sheet.locked .sheet-title {
+		padding-right: 44px;
+	}
+}

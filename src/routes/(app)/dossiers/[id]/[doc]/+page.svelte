@@ -227,7 +227,7 @@
 	{/if}
 </Sheet>
 
-<Sheet open={!!review} label="Texte scanné" onclose={() => closeReview(false)}>
+<Sheet open={!!review} label="Texte scanné" locked onclose={() => closeReview(false)}>
 	{#if review}
 		<h3 class="sheet-title">Texte scanné</h3>
 		<button

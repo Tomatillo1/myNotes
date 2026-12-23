@@ -7,9 +7,14 @@
 		label: string;
 		onclose: () => void;
 		confirm?: boolean;
+		/**
+		 * Fenêtre avec une saisie à ne pas perdre (texte scanné, photos à légender) : ne se ferme
+		 * qu'avec la croix ou les boutons (pas en glissant, ni en touchant à côté).
+		 */
+		locked?: boolean;
 		children: Snippet;
 	};
-	let { open, label, onclose, confirm = false, children }: Props = $props();
+	let { open, label, onclose, confirm = false, locked = false, children }: Props = $props();
 	let sheet: HTMLDivElement | undefined = $state();
 
 	// --- Glisser vers le bas pour fermer (poignée, ou contenu déjà en haut du défilement) ---
@@ -24,6 +29,7 @@
 	let velocity = 0;
 
 	function begin(y: number, handle: boolean) {
+		if (locked) return;
 		tracking = true;
 		fromHandle = handle;
 		startY = y;
@@ -212,7 +218,7 @@
 		class:kb={vvHeight !== null}
 		style:top={vvTop ? `${vvTop}px` : undefined}
 		style:height={vvHeight !== null ? `${vvHeight}px` : undefined}
-		onclick={(e) => e.target === e.currentTarget && onclose()}
+		onclick={(e) => !locked && e.target === e.currentTarget && onclose()}
 		out:fade={{ duration: 150 }}
 	>
 		<div
@@ -220,14 +226,28 @@
 			class="sheet"
 			tabindex="-1"
 			class:confirm
+			class:locked
 			role={confirm ? 'alertdialog' : 'dialog'}
 			aria-modal="true"
 			aria-label={label}
 			class:dragging
 			style:transform={dy ? `translateY(${dy}px)` : undefined}
 		>
+			{#if locked}
+				<button type="button" class="sheet-x" aria-label="Fermer" onclick={onclose}
+					><svg viewBox="0 0 24 24" aria-hidden="true"
+						><path
+							d="M6 6l12 12M18 6L6 18"
+							stroke="currentColor"
+							stroke-width="2.2"
+							stroke-linecap="round"
+						/></svg
+					></button
+				>
+			{/if}
 			<div
 				class="grab-zone"
+				class:hidden={locked}
 				aria-hidden="true"
 				onpointerdown={onHandleDown}
 				onpointermove={onHandleMove}

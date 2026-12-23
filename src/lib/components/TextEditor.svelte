@@ -126,9 +126,9 @@
 	});
 
 	const run = (fn: (c: ReturnType<Editor['chain']>) => ReturnType<Editor['chain']>) => {
+		// Le panneau (titres, couleurs…) reste ouvert pour essayer plusieurs choix ; on le
+		// referme en retouchant son bouton
 		if (editor) fn(editor.chain().focus()).run();
-		// Un choix fait dans un panneau (titre, couleur…) le referme
-		panel = null;
 	};
 	const toggle = (p: typeof panel) => (panel = panel === p ? null : p);
 	/** Toucher la barre ne fait pas perdre le texte sélectionné ni le clavier. */

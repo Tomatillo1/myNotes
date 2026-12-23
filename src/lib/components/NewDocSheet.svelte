@@ -187,7 +187,7 @@
 	{#if busy}<p class="sheet-note"><span class="spinner"></span>{busy}</p>{/if}
 </Sheet>
 
-<Sheet open={mode === 'review'} label="Nouvelles images" onclose={close}>
+<Sheet open={mode === 'review'} label="Nouvelles images" locked onclose={close}>
 	<h3 class="sheet-title">
 		{pending.length > 1 ? `${pending.length} nouvelles images` : 'Nouvelle image'}
 	</h3>

@@ -1,0 +1,107 @@
+// ==============================
+// Prisma Client Generator
+// ==============================
+generator client {
+  provider = "prisma-client"
+  output   = "../generated"
+}
+
+// ==============================
+// Database Connection (Neon, Postgres 18)
+// ==============================
+datasource db {
+  provider = "postgresql"
+}
+
+// ==============================
+// USER
+// ==============================
+enum Theme {
+  CLAIR
+  SOMBRE
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  /// Unicité insensible à la casse garantie aussi par l'index SQL "User_username_lower_key"
+  username        String    @unique
+  passwordHash    String
+  avatar          Bytes?
+  avatarMime      String?
+  avatarUpdatedAt DateTime?
+  termsAcceptedAt DateTime?
+  /// Réglages › Apparence (clair par défaut)
+  theme           Theme     @default(CLAIR)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  sessions    Session[]
+  resetTokens PasswordResetToken[]
+  images      Image[]
+}
+
+// ==============================
+// SESSION (id = sha256 du jeton du cookie)
+// ==============================
+model Session {
+  id        String   @id
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ==============================
+// RÉINITIALISATION DU MOT DE PASSE (jeton à usage unique, haché)
+// ==============================
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+// ==============================
+// LIMITES DE TENTATIVES (connexion, inscription, mot de passe oublié…)
+// ==============================
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}
+
+// ==============================
+// IMAGES (stockées en base, WebP réduit)
+// ==============================
+enum ImageKind {
+  FOLDER
+  DOCUMENT
+  PERSON
+}
+
+model Image {
+  id        String    @id @default(cuid())
+  userId    String
+  kind      ImageKind
+  data      Bytes
+  mime      String
+  width     Int
+  height    Int
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}

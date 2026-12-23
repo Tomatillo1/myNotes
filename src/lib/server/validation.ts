@@ -1,0 +1,94 @@
+import { z } from 'zod';
+import { PASSWORD_MAX, isPasswordValid } from '$lib/rules/password';
+import { THEMES } from '$lib/theme';
+
+export const USERNAME_RE = /^[A-Za-z0-9_]{3,20}$/;
+
+const email = z
+	.string()
+	.trim()
+	.toLowerCase()
+	.max(254)
+	.pipe(z.email({ message: 'Adresse email invalide' }));
+
+const username = z.string().trim().regex(USERNAME_RE, '3 à 20 caractères : lettres, chiffres ou _');
+
+const newPassword = z
+	.string()
+	.max(PASSWORD_MAX)
+	.refine(isPasswordValid, '8 caractères minimum, une majuscule et un chiffre');
+
+export const loginSchema = z.object({
+	email,
+	password: z.string().min(1, 'Mot de passe requis').max(PASSWORD_MAX)
+});
+
+export const registerSchema = z
+	.object({
+		username,
+		email,
+		password: newPassword,
+		confirm: z.string()
+	})
+	.refine((d) => d.password === d.confirm, {
+		path: ['confirm'],
+		message: 'Les mots de passe ne correspondent pas'
+	});
+
+export const forgotSchema = z.object({ email });
+
+export const resetSchema = z
+	.object({ password: newPassword, confirm: z.string() })
+	.refine((d) => d.password === d.confirm, {
+		path: ['confirm'],
+		message: 'Les mots de passe ne correspondent pas'
+	});
+
+export const resetTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
+
+export const profileSchema = z
+	.object({
+		username,
+		email,
+		currentPassword: z.string().max(PASSWORD_MAX).optional().default(''),
+		newPassword: z
+			.union([z.literal(''), newPassword])
+			.optional()
+			.default(''),
+		confirm: z.string().optional().default('')
+	})
+	.refine((d) => d.newPassword === d.confirm, {
+		path: ['confirm'],
+		message: 'Les mots de passe ne correspondent pas'
+	});
+
+export const deleteAccountSchema = z.object({
+	password: z.string().min(1, 'Mot de passe requis').max(PASSWORD_MAX)
+});
+
+/** Transforme FormData en objet (les cases à cocher absentes restent undefined). */
+export function formToObject(data: FormData): Record<string, string> {
+	const out: Record<string, string> = {};
+	for (const [k, v] of data) if (typeof v === 'string') out[k] = v;
+	return out;
+}
+
+/** Premier message d'erreur par champ. */
+export function fieldErrors(error: z.ZodError): Record<string, string> {
+	const out: Record<string, string> = {};
+	for (const issue of error.issues) {
+		const key = String(issue.path[0] ?? 'form');
+		out[key] ??= issue.message;
+	}
+	return out;
+}
+
+/** N'autorise qu'une redirection interne (pas d'open redirect). */
+export function safeNext(next: string | null): string {
+	return next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\')
+		? next
+		: '/';
+}
+
+/** Réglages de l'appli, enregistrés sur le compte. */
+export const preferencesSchema = z.object({ theme: z.enum(THEMES) });

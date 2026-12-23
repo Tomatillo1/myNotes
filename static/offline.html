@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="theme-color" content="#ffffff" />
+		<title>Hors ligne · myNotes</title>
+		<!-- Page servie par le service worker quand une page n'est pas disponible hors ligne.
+		     Autonome (styles en ligne) : elle doit s'afficher sans réseau. -->
+		<style>
+			* {
+				box-sizing: border-box;
+				margin: 0;
+			}
+			html,
+			body {
+				height: 100%;
+			}
+			body {
+				display: grid;
+				place-items: center;
+				padding: 24px 16px;
+				background: #ffffff;
+				color: #161a20;
+				font:
+					15px/1.4 Inter,
+					system-ui,
+					-apple-system,
+					sans-serif;
+				text-align: center;
+			}
+			main {
+				max-width: 320px;
+			}
+			.logo {
+				display: block;
+				width: 112px;
+				height: 112px;
+				margin: 0 auto 24px;
+				border-radius: 26px;
+				box-shadow: 0 10px 30px rgba(16, 24, 40, 0.18);
+			}
+			h1 {
+				font:
+					700 21px Inter,
+					system-ui,
+					sans-serif;
+				margin-bottom: 8px;
+			}
+			p {
+				color: #6a7280;
+				margin-bottom: 22px;
+			}
+			.actions {
+				display: grid;
+				gap: 10px;
+			}
+			button {
+				height: 50px;
+				border: 0;
+				border-radius: 14px;
+				font: inherit;
+				font-weight: 600;
+				cursor: pointer;
+			}
+			.primary {
+				background: #1f3a5f;
+				color: #ffffff;
+			}
+			.ghost {
+				background: transparent;
+				color: #161a20;
+				border: 1.5px solid #e2e6eb;
+			}
+			@media (prefers-color-scheme: dark) {
+				body {
+					background: #101317;
+					color: #e9ecef;
+				}
+				p {
+					color: #97a0ab;
+				}
+				.primary {
+					background: #93b4de;
+					color: #0e1928;
+				}
+				.ghost {
+					color: #e9ecef;
+					border-color: #2a3038;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<img class="logo" src="/icons/icon-192.png" alt="myNotes" width="112" height="112" />
+			<h1>Pas disponible hors ligne</h1>
+			<p>
+				Cette page n’a pas encore été ouverte avec du réseau. Reconnecte-toi pour l’afficher, ou
+				reviens à une page déjà consultée.
+			</p>
+			<div class="actions">
+				<button class="primary" type="button" onclick="location.reload()">Réessayer</button>
+				<button class="ghost" type="button" onclick="history.length > 1 ? history.back() : (location.href = '/')">
+					Retour
+				</button>
+			</div>
+		</main>
+	</body>
+</html>

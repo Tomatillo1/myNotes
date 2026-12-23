@@ -17,6 +17,16 @@ describe('cleanHtml', () => {
 		);
 		expect(h).toBe('<p>alien<span>b</span></p>');
 	});
+	it('jette le contenu des scripts, garde le texte des balises inconnues, ré-échappe', () => {
+		expect(
+			cleanHtml(
+				'<div><script>if (a < b) alert(1)</script>1 &lt; 2 &amp; <b>3</b></div><svg><text>x</text></svg>'
+			)
+		).toBe('1 &lt; 2 &amp; <strong>3</strong>');
+		expect(cleanHtml('<mark data-color="red;x" style="background-color: url(x)">a</mark>')).toBe(
+			'<mark>a</mark>'
+		);
+	});
 	it('ramène les titres de Word à 2 niveaux', () => {
 		expect(cleanHtml('<h1>A</h1><h4>B</h4><b>c</b><i>d</i>')).toBe(
 			'<h2>A</h2><h3>B</h3><strong>c</strong><em>d</em>'

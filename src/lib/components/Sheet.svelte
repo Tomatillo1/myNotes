@@ -100,43 +100,80 @@
 		if (open) dy = 0;
 	});
 
-	// --- Clavier de l'iPhone : la feuille reste au-dessus du clavier ---
-	// Safari ne réduit pas la page quand le clavier s'ouvre : il la décale et la recouvre.
-	// On lit la zone réellement visible (visualViewport) et on y cale la feuille.
+	// --- Clavier du téléphone : la feuille reste dans la zone visible, au-dessus du clavier ---
+	// Safari (iPhone) ne réduit pas la page quand le clavier s'ouvre : il la décale et la recouvre.
+	// La couche de la feuille est donc fixée sur la zone réellement visible (visualViewport) :
+	// son haut suit le décalage, sa hauteur la place laissée par le clavier. Mise à jour au plus
+	// une fois par image, et seulement si la zone a bougé : pas de va-et-vient avec Safari
+	// (avant : marges recalculées + défilement forcé à chaque événement → la feuille tremblait).
 	let vvTop = $state(0);
-	let vvBottom = $state(0);
+	let vvHeight = $state<number | null>(null);
 	$effect(() => {
 		const vv = window.visualViewport;
 		const box = sheet;
 		if (!open || !vv || !box) return;
-		const update = () => {
+		let frame = 0;
+		let lastTop = -1;
+		let lastH = -1;
+		let lastKeyboard = false;
+		const apply = () => {
+			frame = 0;
 			// Variables locales : ne pas relire l'état ici (sinon l'effet en dépendrait et bouclerait)
-			const top = Math.max(0, vv.offsetTop);
-			const bottom = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-			vvTop = top;
-			vvBottom = bottom;
-			// Le champ en cours de saisie reste visible dans la feuille
-			const el = document.activeElement as HTMLElement | null;
-			if (bottom > 0 && el && box?.contains(el) && el.matches('input, textarea, select'))
-				requestAnimationFrame(() => el.scrollIntoView({ block: 'nearest' }));
+			const top = Math.max(0, Math.round(vv.offsetTop));
+			const h = Math.round(vv.height);
+			const keyboard = window.innerHeight - h > 120;
+			if (Math.abs(top - lastTop) > 1 || Math.abs(h - lastH) > 1) {
+				lastTop = top;
+				lastH = h;
+				vvTop = top;
+				vvHeight = keyboard ? h : null;
+			}
+			// Le clavier vient de s'ouvrir : le champ en cours de saisie remonte DANS la feuille
+			// (sans faire défiler la page, ce qui relancerait Safari)
+			if (keyboard && !lastKeyboard) requestAnimationFrame(() => revealField(box));
+			lastKeyboard = keyboard;
 		};
-		update();
+		const update = () => {
+			if (!frame) frame = requestAnimationFrame(apply);
+		};
+		apply();
 		vv.addEventListener('resize', update);
 		vv.addEventListener('scroll', update);
+		const onFocus = (e: FocusEvent) => {
+			if (lastKeyboard && (e.target as Element)?.matches?.('input, textarea'))
+				requestAnimationFrame(() => revealField(box));
+		};
+		box.addEventListener('focusin', onFocus);
 		return () => {
+			cancelAnimationFrame(frame);
 			vv.removeEventListener('resize', update);
 			vv.removeEventListener('scroll', update);
-			vvTop = vvBottom = 0;
+			box.removeEventListener('focusin', onFocus);
+			vvTop = 0;
+			vvHeight = null;
 		};
 	});
 
+	/** Fait défiler la feuille (et elle seule) pour que le champ actif soit bien visible. */
+	function revealField(box: HTMLElement) {
+		const el = document.activeElement as HTMLElement | null;
+		if (!el || !box.contains(el) || !el.matches('input, textarea, select')) return;
+		const r = el.getBoundingClientRect();
+		const b = box.getBoundingClientRect();
+		const margin = 16;
+		if (r.bottom > b.bottom - margin) box.scrollTop += r.bottom - b.bottom + margin;
+		else if (r.top < b.top + margin) box.scrollTop -= b.top + margin - r.top;
+	}
+
+	// Ouverture : pas de clavier automatique (il ne sort que quand on touche un champ).
+	// Le focus va à un bouton ou à la feuille elle-même (lecteurs d'écran, touche Tab).
 	$effect(() => {
 		if (!open || !sheet) return;
 		const prev = document.activeElement as HTMLElement | null;
 		const first = sheet.querySelector<HTMLElement>(
-			'input:checked, input, button, [href], select, textarea'
+			'input[type="radio"]:checked, input[type="checkbox"], button:not([disabled]), [href]'
 		);
-		first?.focus({ preventScroll: true });
+		(first ?? sheet).focus({ preventScroll: true });
 		return () => prev?.focus?.({ preventScroll: true });
 	});
 
@@ -169,14 +206,16 @@
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 	<div
 		class="overlay"
-		style:padding-top={vvTop ? `${vvTop}px` : undefined}
-		style:padding-bottom={vvBottom ? `${vvBottom}px` : undefined}
+		class:kb={vvHeight !== null}
+		style:top={vvTop ? `${vvTop}px` : undefined}
+		style:height={vvHeight !== null ? `${vvHeight}px` : undefined}
 		onclick={(e) => e.target === e.currentTarget && onclose()}
 		out:fade={{ duration: 150 }}
 	>
 		<div
 			bind:this={sheet}
 			class="sheet"
+			tabindex="-1"
 			class:confirm
 			role={confirm ? 'alertdialog' : 'dialog'}
 			aria-modal="true"

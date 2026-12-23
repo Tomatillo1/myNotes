@@ -11,7 +11,15 @@ export const USER_COLORS = {
 	canard: '#3f8a8c',
 	ardoise: '#66768c',
 	prune: '#93608a',
-	olive: '#7d8445'
+	olive: '#7d8445',
+	brique: '#b0533f',
+	ocre: '#a8823a',
+	ciel: '#4f8fc0',
+	menthe: '#4e9e88',
+	lavande: '#8f86c9',
+	brun: '#86644e',
+	gris: '#7b8088',
+	sapin: '#3d6b55'
 } as const;
 export type UserColor = keyof typeof USER_COLORS;
 export const COLOR_KEYS = Object.keys(USER_COLORS) as UserColor[];

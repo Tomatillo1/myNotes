@@ -1,10 +1,31 @@
 /**
- * Appui long (≈ 0,5 s) sur un élément : ouvre un menu rapide. Le clic qui suit est annulé
- * pour ne pas ouvrir le dossier en même temps. Un mouvement du doigt (défilement) annule.
+ * Appui long (≈ 0,5 s) sur un élément : ouvre un menu rapide. Un mouvement du doigt
+ * (défilement) annule.
+ * Quand on relâche, le téléphone envoie un « clic » à ce qui est sous le doigt : le fond du
+ * menu qui vient de s'ouvrir (→ il se refermait) ou le dossier (→ il s'ouvrait). Ce clic-là
+ * est donc avalé partout dans la page.
  */
+function swallowNextClick() {
+	const eat = (e: Event) => {
+		e.preventDefault();
+		e.stopPropagation();
+		e.stopImmediatePropagation();
+		done();
+	};
+	const done = () => {
+		document.removeEventListener('click', eat, true);
+		clearTimeout(t);
+	};
+	document.addEventListener('click', eat, true);
+	// Si aucun clic n'arrive (geste annulé), on n'avale pas le suivant
+	const t = setTimeout(done, 1200);
+	return done;
+}
+
 export function longpress(node: HTMLElement, onlong: () => void) {
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	let fired = false;
+	let stopSwallow: (() => void) | null = null;
 	let x = 0;
 	let y = 0;
 	const cancel = () => clearTimeout(timer);
@@ -16,6 +37,7 @@ export function longpress(node: HTMLElement, onlong: () => void) {
 		timer = setTimeout(() => {
 			fired = true;
 			navigator.vibrate?.(10);
+			stopSwallow = swallowNextClick();
 			onlong();
 		}, 500);
 	};
@@ -25,8 +47,16 @@ export function longpress(node: HTMLElement, onlong: () => void) {
 	const click = (e: MouseEvent) => {
 		if (fired) {
 			e.preventDefault();
-			e.stopPropagation();
 			fired = false;
+		}
+	};
+	// Tactile : on empêche carrément le clic du relâchement (plus rien à avaler ensuite,
+	// le prochain toucher sur le menu compte normalement)
+	const touchend = (e: TouchEvent) => {
+		if (fired && e.cancelable) {
+			e.preventDefault();
+			stopSwallow?.();
+			stopSwallow = null;
 		}
 	};
 	// Menu contextuel natif (clic droit, appui long Android) remplacé par le nôtre
@@ -35,6 +65,7 @@ export function longpress(node: HTMLElement, onlong: () => void) {
 		if (!fired) {
 			fired = true;
 			cancel();
+			stopSwallow = swallowNextClick();
 			onlong();
 		}
 	};
@@ -45,6 +76,7 @@ export function longpress(node: HTMLElement, onlong: () => void) {
 	node.addEventListener('pointerleave', cancel);
 	node.addEventListener('click', click, true);
 	node.addEventListener('contextmenu', ctx);
+	node.addEventListener('touchend', touchend, { passive: false });
 	return {
 		update(fn: () => void) {
 			onlong = fn;
@@ -58,6 +90,7 @@ export function longpress(node: HTMLElement, onlong: () => void) {
 			node.removeEventListener('pointerleave', cancel);
 			node.removeEventListener('click', click, true);
 			node.removeEventListener('contextmenu', ctx);
+			node.removeEventListener('touchend', touchend);
 		}
 	};
 }

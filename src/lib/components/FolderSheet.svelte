@@ -38,6 +38,7 @@
 	let err = $state<string | null>(null);
 	let newTagOpen = $state(false);
 	let newTag = $state('');
+	let newTagColor = $state('bleu');
 	let tagErr = $state<string | null>(null);
 
 	$effect(() => {
@@ -66,7 +67,7 @@
 		if (!n) return;
 		tagErr = null;
 		try {
-			const t = await createTag(n, COLOR_KEYS[allTags.length % COLOR_KEYS.length]);
+			const t = await createTag(n, newTagColor);
 			extraTags = [...extraTags, t];
 			tagIds = [...tagIds, t.id];
 			newTag = '';
@@ -190,8 +191,13 @@
 				>
 			{/each}
 			{#if !newTagOpen}
-				<button type="button" class="chip dashed" onclick={() => (newTagOpen = true)}
-					><Icon name="plus" />Nouveau tag</button
+				<button
+					type="button"
+					class="chip dashed"
+					onclick={() => {
+						newTagColor = COLOR_KEYS[allTags.length % COLOR_KEYS.length];
+						newTagOpen = true;
+					}}><Icon name="plus" />Nouveau tag</button
 				>
 			{/if}
 		</div>
@@ -213,6 +219,7 @@
 					>Ajouter</button
 				>
 			</div>
+			<ColorPicker value={newTagColor} onchange={(c) => (newTagColor = c)} />
 			{#if tagErr}<p class="inline-error" role="alert">{tagErr}</p>{/if}
 		{/if}
 

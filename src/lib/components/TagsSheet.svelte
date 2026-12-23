@@ -74,18 +74,34 @@
 
 <Sheet {open} label="Mes tags" {onclose}>
 	<h3 class="sheet-title">Mes tags</h3>
-	<p class="sheet-note">Les tags servent à filtrer tes dossiers sur l’accueil.</p>
+	<p class="sheet-note">
+		Les tags servent à filtrer tes dossiers sur l’accueil. Touche un tag pour le renommer ou changer
+		sa couleur.
+	</p>
 	<div class="tag-list">
 		{#each tags as t (t.id)}
 			{#if editing === t.id}
 				{@render form()}
 			{:else}
-				<button type="button" class="tag-line" onclick={() => edit(t)}>
-					<i style:background={colorHex(t.color)}></i>
-					<b>{t.name}</b>
-					<small>{plural(t.folders, 'dossier')}</small>
-					<Icon name="edit" />
-				</button>
+				<div class="tag-line">
+					<button type="button" class="tag-main" onclick={() => edit(t)}>
+						<i style:background={colorHex(t.color)}></i>
+						<b>{t.name}</b>
+						<small>{plural(t.folders, 'dossier')}</small>
+					</button>
+					<button
+						type="button"
+						class="tag-act"
+						aria-label="Modifier le tag {t.name}"
+						onclick={() => edit(t)}><Icon name="edit" /></button
+					>
+					<button
+						type="button"
+						class="tag-act danger"
+						aria-label="Supprimer le tag {t.name}"
+						onclick={() => (confirmDel = t)}><Icon name="trash" /></button
+					>
+				</div>
 			{/if}
 		{/each}
 		{#if editing === 'new'}

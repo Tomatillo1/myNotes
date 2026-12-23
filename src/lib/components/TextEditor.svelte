@@ -40,7 +40,7 @@
 	let editor = $state<Editor | null>(null);
 	let tick = $state(0);
 	let panel = $state<'aa' | 'mark' | 'color' | null>(null);
-	let shift = $state(0);
+	let headEl: HTMLDivElement | undefined = $state();
 	let dead = false;
 
 	const is = (name: string, attrs?: Record<string, unknown>) => {
@@ -78,7 +78,9 @@
 			// arriver pendant la fermeture de la page (state_unsafe_mutation)
 			onTransaction: () =>
 				queueMicrotask(() => {
-					if (!dead) tick++;
+					if (dead) return;
+					tick++;
+					reveal();
 				})
 		});
 		editor = ed;
@@ -99,18 +101,31 @@
 		};
 	});
 
-	// Clavier ouvert : Safari décale la zone visible vers le bas de la page (pageTop). La barre,
-	// collée en haut, est décalée d'autant pour rester en haut de ce qu'on voit. Une mise à jour
-	// par image au plus, seulement si la valeur change (pas de va-et-vient avec Safari).
+	/**
+	 * Clavier ouvert (iPhone) : Safari ne rétrécit pas la page, il la fait glisser sous le clavier
+	 * (le texte « remonte ») et on pouvait la faire glisser à la main (tremblement). Tant que le
+	 * clavier est là, l'écran de l'app est cloué exactement sur la zone visible (classe kb-open
+	 * sur <html>, voir app.css) ; seul le texte défile, et le curseur est ramené en vue seulement
+	 * s'il est caché (sous le clavier ou sous la barre).
+	 */
 	$effect(() => {
 		const vv = window.visualViewport;
 		if (!vv) return;
+		const root = document.documentElement;
 		let frame = 0;
-		let last = -1;
+		let last = '';
 		const apply = () => {
 			frame = 0;
-			const v = Math.max(0, Math.round(vv.pageTop));
-			if (Math.abs(v - last) > 1) shift = last = v;
+			const open = vv.height < window.innerHeight - 80;
+			const key = open ? `${Math.round(vv.offsetTop)}/${Math.round(vv.height)}` : '';
+			if (key === last) return;
+			last = key;
+			root.classList.toggle('kb-open', open);
+			if (open) {
+				root.style.setProperty('--kb-top', `${Math.round(vv.offsetTop)}px`);
+				root.style.setProperty('--kb-h', `${Math.round(vv.height)}px`);
+				requestAnimationFrame(reveal);
+			}
 		};
 		const update = () => {
 			if (!frame) frame = requestAnimationFrame(apply);
@@ -122,8 +137,35 @@
 			cancelAnimationFrame(frame);
 			vv.removeEventListener('resize', update);
 			vv.removeEventListener('scroll', update);
+			root.classList.remove('kb-open');
 		};
 	});
+
+	/** Ramène le curseur en vue s'il est caché, en faisant défiler le texte (jamais la page). */
+	function reveal() {
+		if (!editor || dead || !editor.isFocused || !el || !headEl) return;
+		const sc = el.closest<HTMLElement>('.content');
+		if (!sc) return;
+		let c: { top: number; bottom: number };
+		try {
+			c = editor.view.coordsAtPos(editor.state.selection.head);
+		} catch {
+			return;
+		}
+		const bottom = sc.getBoundingClientRect().bottom - 16;
+		const top = headEl.getBoundingClientRect().bottom + 8;
+		if (c.bottom > bottom) sc.scrollTop += c.bottom - bottom;
+		else if (c.top < top) sc.scrollTop -= top - c.top;
+	}
+
+	/** Glisser le doigt sur la barre du haut ne fait pas bouger la page. */
+	function noPan(node: HTMLElement) {
+		const stop = (e: TouchEvent) => {
+			if (e.cancelable) e.preventDefault();
+		};
+		node.addEventListener('touchmove', stop, { passive: false });
+		return { destroy: () => node.removeEventListener('touchmove', stop) };
+	}
 
 	const run = (fn: (c: ReturnType<Editor['chain']>) => ReturnType<Editor['chain']>) => {
 		// Le panneau (titres, couleurs…) reste ouvert pour essayer plusieurs choix ; on le
@@ -137,7 +179,8 @@
 
 <div
 	class="ed-head"
-	style:transform={shift ? `translateY(${shift}px)` : undefined}
+	bind:this={headEl}
+	use:noPan
 	onmousedown={keep}
 	onpointerdown={keep}
 	role="toolbar"

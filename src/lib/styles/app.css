@@ -3573,7 +3573,6 @@
 		padding: calc(env(safe-area-inset-top) + 4px) 16px 0;
 		background: var(--bg);
 		border-bottom: 1px solid var(--border);
-		will-change: transform;
 	}
 	.doc-page.is-text {
 		padding-top: 0;
@@ -3941,5 +3940,25 @@
 	}
 	.sheet.locked .sheet-title {
 		padding-right: 44px;
+	}
+}
+
+@layer components {
+	/* Clavier ouvert dans un texte (voir TextEditor.svelte) : l'app clouée sur la zone visible */
+	html.kb-open,
+	html.kb-open body {
+		overflow: hidden;
+		overscroll-behavior: none;
+	}
+	html.kb-open .screen {
+		position: fixed;
+		left: 0;
+		right: 0;
+		top: var(--kb-top, 0px);
+		bottom: auto;
+		height: var(--kb-h, 100dvh);
+	}
+	html.kb-open .content {
+		overscroll-behavior: contain;
 	}
 }

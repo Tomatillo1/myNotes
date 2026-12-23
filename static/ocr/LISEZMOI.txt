@@ -1,0 +1,5 @@
+Scan de texte (OCR) servi par l'appli, sans service extérieur :
+- worker.min.js : tesseract.js 7 (Apache-2.0)
+- tesseract-core-*-lstm.wasm.js : tesseract.js-core 6 (Apache-2.0)
+- fra.traineddata : modèle français tessdata 4.0.0_best_int (Apache-2.0)
+Mis à jour à la main depuis node_modules (voir scripts/README des étapes).

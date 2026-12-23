@@ -24,3 +24,14 @@ export const ImageKind = {
 } as const
 
 export type ImageKind = (typeof ImageKind)[keyof typeof ImageKind]
+
+
+export const DocType = {
+  TEXTE: 'TEXTE',
+  IMAGE: 'IMAGE',
+  ARBRE: 'ARBRE',
+  RELATIONS: 'RELATIONS',
+  CARTE: 'CARTE'
+} as const
+
+export type DocType = (typeof DocType)[keyof typeof DocType]

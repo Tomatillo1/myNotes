@@ -41,6 +41,7 @@ model User {
   images      Image[]
   folders     Folder[]
   tags        Tag[]
+  documents   Document[]
 }
 
 // ==============================
@@ -127,8 +128,9 @@ model Folder {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  user User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tags FolderTag[]
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tags      FolderTag[]
+  documents Document[]
 
   @@index([userId, openedAt])
 }
@@ -155,4 +157,40 @@ model FolderTag {
 
   @@id([folderId, tagId])
   @@index([tagId])
+}
+
+// ==============================
+// DOCUMENTS (dans un dossier)
+// ==============================
+enum DocType {
+  TEXTE
+  IMAGE
+  ARBRE
+  RELATIONS
+  CARTE
+}
+
+model Document {
+  id        String    @id @default(cuid())
+  userId    String
+  folderId  String
+  type      DocType
+  title     String    @default("Sans titre")
+  /// Texte : HTML nettoyé côté serveur (gras, couleurs, titres…)
+  content   String    @default("")
+  /// Texte brut (aperçu dans la liste, recherche à l'étape 6)
+  plain     String    @default("")
+  /// Image : photo (table Image, type DOCUMENT) et sa légende
+  imageId   String?
+  caption   String    @default("")
+  /// Supprimé (toast « Annuler » pendant quelques secondes) ; effacé pour de bon par le ménage
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folder Folder @relation(fields: [folderId], references: [id], onDelete: Cascade)
+
+  @@index([folderId, deletedAt])
+  @@index([userId])
 }

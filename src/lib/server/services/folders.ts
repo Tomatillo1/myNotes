@@ -29,7 +29,8 @@ const folderSelect = {
 	icon: true,
 	color: true,
 	imageId: true,
-	tags: { select: { tagId: true } }
+	tags: { select: { tagId: true } },
+	_count: { select: { documents: { where: { deletedAt: null } } } }
 } satisfies Prisma.FolderSelect;
 
 type FolderRow = Prisma.FolderGetPayload<{ select: typeof folderSelect }>;
@@ -44,7 +45,7 @@ function summary(f: FolderRow): FolderSummary {
 		imageId: f.imageId,
 		imageUrl: f.imageId ? imageUrl(f.imageId) : null,
 		tagIds: f.tags.map((t) => t.tagId),
-		documents: 0 // documents : étape 2
+		documents: f._count.documents
 	};
 }
 
@@ -128,9 +129,21 @@ export async function updateFolder(userId: string, id: string, d: FolderInput) {
 export async function deleteFolder(userId: string, id: string) {
 	const old = await prisma.folder.findFirst({ where: { id, userId }, select: { imageId: true } });
 	if (!old) throw new DomainError(404, 'Dossier introuvable');
+	const docImages = await prisma.document.findMany({
+		where: { folderId: id, imageId: { not: null } },
+		select: { imageId: true }
+	});
 	await prisma.folder.delete({ where: { id } });
-	await dropImage(userId, old.imageId);
+	for (const im of [old.imageId, ...docImages.map((d) => d.imageId)]) await dropImage(userId, im);
 }
+
+/** Tous mes dossiers (nom seulement) : choix du dossier de destination quand on déplace un document. */
+export const folderNames = (userId: string) =>
+	prisma.folder.findMany({
+		where: { userId },
+		select: { id: true, name: true },
+		orderBy: { name: 'asc' }
+	});
 
 export const countFolders = (userId: string) => prisma.folder.count({ where: { userId } });
 

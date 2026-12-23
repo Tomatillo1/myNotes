@@ -25,6 +25,7 @@
 		"@tailwindcss/typography": "^0.5.19",
 		"@tailwindcss/vite": "^4.1.17",
 		"@types/node": "^24",
+		"@types/sanitize-html": "^2.16.2",
 		"eslint": "^9.39.1",
 		"eslint-config-prettier": "^10.1.8",
 		"eslint-plugin-svelte": "^3.13.0",
@@ -45,9 +46,19 @@
 		"@node-rs/argon2": "^2.2.2",
 		"@prisma/adapter-pg": "^7.1.0",
 		"@prisma/client": "^7.1.0",
+		"@tiptap/core": "^3.35.3",
+		"@tiptap/extension-highlight": "^3.35.3",
+		"@tiptap/extension-text-style": "^3.35.3",
+		"@tiptap/extensions": "^3.35.3",
+		"@tiptap/pm": "^3.35.3",
+		"@tiptap/starter-kit": "^3.35.3",
+		"mammoth": "^1.13.1",
+		"marked": "^18.4.4",
 		"pg": "^8.16.3",
 		"resend": "^6.39.0",
+		"sanitize-html": "^2.19.0",
 		"sharp": "^0.35.5",
+		"tesseract.js": "^7.0.0",
 		"zod": "^4.6.7"
 	}
 }

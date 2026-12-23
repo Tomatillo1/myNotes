@@ -224,6 +224,7 @@ export type FolderWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Folder"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   tags?: Prisma.FolderTagListRelationFilter
+  documents?: Prisma.DocumentListRelationFilter
 }
 
 export type FolderOrderByWithRelationInput = {
@@ -239,6 +240,7 @@ export type FolderOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   tags?: Prisma.FolderTagOrderByRelationAggregateInput
+  documents?: Prisma.DocumentOrderByRelationAggregateInput
 }
 
 export type FolderWhereUniqueInput = Prisma.AtLeast<{
@@ -257,6 +259,7 @@ export type FolderWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Folder"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   tags?: Prisma.FolderTagListRelationFilter
+  documents?: Prisma.DocumentListRelationFilter
 }, "id">
 
 export type FolderOrderByWithAggregationInput = {
@@ -303,6 +306,7 @@ export type FolderCreateInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutFoldersInput
   tags?: Prisma.FolderTagCreateNestedManyWithoutFolderInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutFolderInput
 }
 
 export type FolderUncheckedCreateInput = {
@@ -317,6 +321,7 @@ export type FolderUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   tags?: Prisma.FolderTagUncheckedCreateNestedManyWithoutFolderInput
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutFolderInput
 }
 
 export type FolderUpdateInput = {
@@ -331,6 +336,7 @@ export type FolderUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutFoldersNestedInput
   tags?: Prisma.FolderTagUpdateManyWithoutFolderNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutFolderNestedInput
 }
 
 export type FolderUncheckedUpdateInput = {
@@ -345,6 +351,7 @@ export type FolderUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tags?: Prisma.FolderTagUncheckedUpdateManyWithoutFolderNestedInput
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutFolderNestedInput
 }
 
 export type FolderCreateManyInput = {
@@ -495,6 +502,20 @@ export type FolderUpdateOneRequiredWithoutTagsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.FolderUpdateToOneWithWhereWithoutTagsInput, Prisma.FolderUpdateWithoutTagsInput>, Prisma.FolderUncheckedUpdateWithoutTagsInput>
 }
 
+export type FolderCreateNestedOneWithoutDocumentsInput = {
+  create?: Prisma.XOR<Prisma.FolderCreateWithoutDocumentsInput, Prisma.FolderUncheckedCreateWithoutDocumentsInput>
+  connectOrCreate?: Prisma.FolderCreateOrConnectWithoutDocumentsInput
+  connect?: Prisma.FolderWhereUniqueInput
+}
+
+export type FolderUpdateOneRequiredWithoutDocumentsNestedInput = {
+  create?: Prisma.XOR<Prisma.FolderCreateWithoutDocumentsInput, Prisma.FolderUncheckedCreateWithoutDocumentsInput>
+  connectOrCreate?: Prisma.FolderCreateOrConnectWithoutDocumentsInput
+  upsert?: Prisma.FolderUpsertWithoutDocumentsInput
+  connect?: Prisma.FolderWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.FolderUpdateToOneWithWhereWithoutDocumentsInput, Prisma.FolderUpdateWithoutDocumentsInput>, Prisma.FolderUncheckedUpdateWithoutDocumentsInput>
+}
+
 export type FolderCreateWithoutUserInput = {
   id?: string
   name: string
@@ -506,6 +527,7 @@ export type FolderCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   tags?: Prisma.FolderTagCreateNestedManyWithoutFolderInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutFolderInput
 }
 
 export type FolderUncheckedCreateWithoutUserInput = {
@@ -519,6 +541,7 @@ export type FolderUncheckedCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   tags?: Prisma.FolderTagUncheckedCreateNestedManyWithoutFolderInput
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutFolderInput
 }
 
 export type FolderCreateOrConnectWithoutUserInput = {
@@ -574,6 +597,7 @@ export type FolderCreateWithoutTagsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutFoldersInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutFolderInput
 }
 
 export type FolderUncheckedCreateWithoutTagsInput = {
@@ -587,6 +611,7 @@ export type FolderUncheckedCreateWithoutTagsInput = {
   openedAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutFolderInput
 }
 
 export type FolderCreateOrConnectWithoutTagsInput = {
@@ -616,6 +641,7 @@ export type FolderUpdateWithoutTagsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutFoldersNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutFolderNestedInput
 }
 
 export type FolderUncheckedUpdateWithoutTagsInput = {
@@ -629,6 +655,79 @@ export type FolderUncheckedUpdateWithoutTagsInput = {
   openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutFolderNestedInput
+}
+
+export type FolderCreateWithoutDocumentsInput = {
+  id?: string
+  name: string
+  description?: string
+  imageId?: string | null
+  icon?: string
+  color?: string
+  openedAt?: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutFoldersInput
+  tags?: Prisma.FolderTagCreateNestedManyWithoutFolderInput
+}
+
+export type FolderUncheckedCreateWithoutDocumentsInput = {
+  id?: string
+  userId: string
+  name: string
+  description?: string
+  imageId?: string | null
+  icon?: string
+  color?: string
+  openedAt?: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tags?: Prisma.FolderTagUncheckedCreateNestedManyWithoutFolderInput
+}
+
+export type FolderCreateOrConnectWithoutDocumentsInput = {
+  where: Prisma.FolderWhereUniqueInput
+  create: Prisma.XOR<Prisma.FolderCreateWithoutDocumentsInput, Prisma.FolderUncheckedCreateWithoutDocumentsInput>
+}
+
+export type FolderUpsertWithoutDocumentsInput = {
+  update: Prisma.XOR<Prisma.FolderUpdateWithoutDocumentsInput, Prisma.FolderUncheckedUpdateWithoutDocumentsInput>
+  create: Prisma.XOR<Prisma.FolderCreateWithoutDocumentsInput, Prisma.FolderUncheckedCreateWithoutDocumentsInput>
+  where?: Prisma.FolderWhereInput
+}
+
+export type FolderUpdateToOneWithWhereWithoutDocumentsInput = {
+  where?: Prisma.FolderWhereInput
+  data: Prisma.XOR<Prisma.FolderUpdateWithoutDocumentsInput, Prisma.FolderUncheckedUpdateWithoutDocumentsInput>
+}
+
+export type FolderUpdateWithoutDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  imageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
+  color?: Prisma.StringFieldUpdateOperationsInput | string
+  openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutFoldersNestedInput
+  tags?: Prisma.FolderTagUpdateManyWithoutFolderNestedInput
+}
+
+export type FolderUncheckedUpdateWithoutDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  imageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
+  color?: Prisma.StringFieldUpdateOperationsInput | string
+  openedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tags?: Prisma.FolderTagUncheckedUpdateManyWithoutFolderNestedInput
 }
 
 export type FolderCreateManyUserInput = {
@@ -654,6 +753,7 @@ export type FolderUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tags?: Prisma.FolderTagUpdateManyWithoutFolderNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutFolderNestedInput
 }
 
 export type FolderUncheckedUpdateWithoutUserInput = {
@@ -667,6 +767,7 @@ export type FolderUncheckedUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tags?: Prisma.FolderTagUncheckedUpdateManyWithoutFolderNestedInput
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutFolderNestedInput
 }
 
 export type FolderUncheckedUpdateManyWithoutUserInput = {
@@ -688,10 +789,12 @@ export type FolderUncheckedUpdateManyWithoutUserInput = {
 
 export type FolderCountOutputType = {
   tags: number
+  documents: number
 }
 
 export type FolderCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tags?: boolean | FolderCountOutputTypeCountTagsArgs
+  documents?: boolean | FolderCountOutputTypeCountDocumentsArgs
 }
 
 /**
@@ -711,6 +814,13 @@ export type FolderCountOutputTypeCountTagsArgs<ExtArgs extends runtime.Types.Ext
   where?: Prisma.FolderTagWhereInput
 }
 
+/**
+ * FolderCountOutputType without action
+ */
+export type FolderCountOutputTypeCountDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DocumentWhereInput
+}
+
 
 export type FolderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -725,6 +835,7 @@ export type FolderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   tags?: boolean | Prisma.Folder$tagsArgs<ExtArgs>
+  documents?: boolean | Prisma.Folder$documentsArgs<ExtArgs>
   _count?: boolean | Prisma.FolderCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["folder"]>
 
@@ -773,6 +884,7 @@ export type FolderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
 export type FolderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   tags?: boolean | Prisma.Folder$tagsArgs<ExtArgs>
+  documents?: boolean | Prisma.Folder$documentsArgs<ExtArgs>
   _count?: boolean | Prisma.FolderCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type FolderIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -787,6 +899,7 @@ export type $FolderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
     tags: Prisma.$FolderTagPayload<ExtArgs>[]
+    documents: Prisma.$DocumentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1207,6 +1320,7 @@ export interface Prisma__FolderClient<T, Null = never, ExtArgs extends runtime.T
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   tags<T extends Prisma.Folder$tagsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Folder$tagsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FolderTagPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  documents<T extends Prisma.Folder$documentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Folder$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1663,6 +1777,30 @@ export type Folder$tagsArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   distinct?: Prisma.FolderTagScalarFieldEnum | Prisma.FolderTagScalarFieldEnum[]
+}
+
+/**
+ * Folder.documents
+ */
+export type Folder$documentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Document
+   */
+  select?: Prisma.DocumentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Document
+   */
+  omit?: Prisma.DocumentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DocumentInclude<ExtArgs> | null
+  where?: Prisma.DocumentWhereInput
+  orderBy?: Prisma.DocumentOrderByWithRelationInput | Prisma.DocumentOrderByWithRelationInput[]
+  cursor?: Prisma.DocumentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DocumentScalarFieldEnum | Prisma.DocumentScalarFieldEnum[]
 }
 
 /**

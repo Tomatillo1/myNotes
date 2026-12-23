@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import { fade } from 'svelte/transition';
 
 	type Props = {
@@ -173,8 +173,11 @@
 		const first = sheet.querySelector<HTMLElement>(
 			'input[type="radio"]:checked, input[type="checkbox"], button:not([disabled]), [href]'
 		);
-		(first ?? sheet).focus({ preventScroll: true });
-		return () => prev?.focus?.({ preventScroll: true });
+		// untrack : déplacer le focus déclenche du code ailleurs (ex. l'éditeur de texte qui perd
+		// le focus et met à jour son état) ; sans untrack, cet effet en dépendrait et le focus
+		// ferait le ping-pong à l'infini (page figée).
+		untrack(() => (first ?? sheet!).focus({ preventScroll: true }));
+		return () => untrack(() => prev?.focus?.({ preventScroll: true }));
 	});
 
 	function onkeydown(e: KeyboardEvent) {

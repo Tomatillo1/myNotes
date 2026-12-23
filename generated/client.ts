@@ -79,3 +79,8 @@ export type Tag = Prisma.TagModel
  * 
  */
 export type FolderTag = Prisma.FolderTagModel
+/**
+ * Model Document
+ * 
+ */
+export type Document = Prisma.DocumentModel

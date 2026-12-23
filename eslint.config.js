@@ -11,6 +11,8 @@ import svelteConfig from './svelte.config.js';
 const gitignorePath = fileURLToPath(new URL('./.gitignore', import.meta.url));
 
 export default defineConfig(
+	// Fichiers du scan de texte (tesseract.js) copiés tels quels
+	{ ignores: ['static/ocr/**'] },
 	includeIgnoreFile(gitignorePath),
 	js.configs.recommended,
 	...ts.configs.recommended,

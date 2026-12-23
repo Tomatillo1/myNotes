@@ -118,3 +118,27 @@ export const tagSchema = z.object({
 		.transform((s) => s.replace(/\s+/g, ' ')),
 	color
 });
+
+// ---------------------------------------------------------------------
+// Documents
+// ---------------------------------------------------------------------
+const docTitle = z.string().trim().max(120, '120 caractères maximum');
+
+export const newDocSchema = z.discriminatedUnion('type', [
+	z.object({
+		type: z.literal('TEXTE'),
+		title: docTitle.optional(),
+		html: z.string().max(300_000).optional()
+	}),
+	z.object({ type: z.literal('IMAGE'), imageId: cuidSchema, title: docTitle.optional() })
+]);
+
+export const docPatchSchema = z
+	.object({
+		title: docTitle.optional(),
+		content: z.string().max(300_000, 'Texte trop long').optional(),
+		caption: z.string().max(2000, '2 000 caractères maximum').optional(),
+		imageId: cuidSchema.optional(),
+		folderId: cuidSchema.optional()
+	})
+	.refine((p) => Object.values(p).some((v) => v !== undefined), 'Rien à modifier');

@@ -1,5 +1,11 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { ago, DOC_SORTS, DOC_TYPES, type DocSort, type DocSummary } from '$lib/documents';
+	import { longpress } from '$lib/longpress';
+	import DocIcon from '$lib/components/DocIcon.svelte';
+	import DocMenu from '$lib/components/DocMenu.svelte';
+	import NewDocSheet from '$lib/components/NewDocSheet.svelte';
 	import { colorHex, VIEW_COOKIE, type FolderSummary, type ViewMode } from '$lib/folders';
 	import { rememberView } from '$lib/folders-client';
 	import { navMemory } from '$lib/nav-memory.svelte';
@@ -19,6 +25,21 @@
 	let menu = $state<FolderSummary | null>(null);
 	let editing = $state<FolderSummary | null>(null);
 	let more = $state(false);
+	let docMenu = $state<DocSummary | null>(null);
+	let newDoc = $state<{ start: 'texte' | 'image' | 'import' | null } | null>(null);
+	const docs = $derived(data.documents);
+	const NEXT_SORT: Record<DocSort, DocSort> = { recents: 'az', az: 'type', type: 'recents' };
+
+	function sortBy(s: DocSort) {
+		const base = resolve(`/dossiers/${f.id}`);
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- chemin résolu + paramètre
+		goto(s === 'recents' ? base : `${base}?tri=${s}`, {
+			replaceState: true,
+			noScroll: true,
+			keepFocus: true
+		});
+	}
+	const sub = (d: DocSummary) => d.excerpt || DOC_TYPES[d.type].label;
 	let descEl: HTMLParagraphElement | undefined = $state();
 	let clamped = $state(false);
 
@@ -81,28 +102,93 @@
 		{/if}
 
 		<div class="list-bar">
-			<span>{plural(f.documents, 'document')}</span>
+			<span
+				>{plural(docs.length, 'document')}{#if docs.length > 1}&nbsp;· <button
+						type="button"
+						class="sort-btn"
+						onclick={() => sortBy(NEXT_SORT[data.sort])}
+						aria-label="Changer le tri (actuel : {DOC_SORTS[data.sort]})"
+						>{DOC_SORTS[data.sort]}<Icon name="sort" /></button
+					>{/if}</span
+			>
 			<ViewToggle value={view} onchange={setView} />
 		</div>
 
-		{#if f.documents === 0}
+		{#if docs.length === 0}
 			<div class="doc-empty">
 				<h2>Ajoute ton premier document</h2>
 				<div class="doc-empty-btns">
-					<button type="button" class="doc-type-btn" disabled
-						><span class="dt" style:background="#4a6fa5"><Icon name="doc-texte" /></span
+					<button type="button" class="doc-type-btn" onclick={() => (newDoc = { start: 'texte' })}
+						><span class="dt" style:background={DOC_TYPES.TEXTE.color}
+							><Icon name="doc-texte" /></span
 						>Texte</button
 					>
-					<button type="button" class="doc-type-btn" disabled
-						><span class="dt" style:background="#4f8a68"><Icon name="doc-image" /></span
+					<button type="button" class="doc-type-btn" onclick={() => (newDoc = { start: 'image' })}
+						><span class="dt" style:background={DOC_TYPES.IMAGE.color}
+							><Icon name="doc-image" /></span
 						>Image</button
 					>
 				</div>
-				<p class="soon"><Icon name="clock" />Les documents arrivent à l’étape 2.</p>
+				<button type="button" class="link-btn" onclick={() => (newDoc = { start: 'import' })}
+					><Icon name="upload" />Importer un fichier (Word, texte)</button
+				>
+			</div>
+		{:else if view === 'galerie'}
+			<div class="doc-grid">
+				{#each docs as d (d.id)}
+					<a
+						class="doc-card"
+						href={resolve(`/dossiers/${f.id}/${d.id}`)}
+						use:longpress={() => (docMenu = d)}
+					>
+						<span class="doc-tile" style:background={DOC_TYPES[d.type].color}
+							><Icon name={DOC_TYPES[d.type].icon} /></span
+						>
+						<b>{d.title}</b>
+						<small>{ago(d.updatedAt)}</small>
+					</a>
+				{/each}
+			</div>
+		{:else}
+			<div class="doc-rows">
+				{#each docs as d (d.id)}
+					<div class="doc-row">
+						<a
+							class="doc-row-main"
+							href={resolve(`/dossiers/${f.id}/${d.id}`)}
+							use:longpress={() => (docMenu = d)}
+						>
+							<DocIcon type={d.type} size={40} />
+							<span class="fr-text"
+								><b>{d.title}</b><small>{sub(d)} · {ago(d.updatedAt)}</small></span
+							>
+						</a>
+						<button
+							type="button"
+							class="doc-more"
+							aria-label="Menu de {d.title}"
+							onclick={() => (docMenu = d)}><Icon name="dots-v" /></button
+						>
+					</div>
+				{/each}
 			</div>
 		{/if}
 	</div>
+
+	<button
+		class="fab"
+		type="button"
+		aria-label="Nouveau document"
+		onclick={() => (newDoc = { start: null })}><Icon name="plus" /></button
+	>
 </main>
 
 <FolderMenu folder={menu} onclose={() => (menu = null)} onedit={(x) => (editing = x)} home />
+<DocMenu doc={docMenu} folderId={f.id} folders={data.folders} onclose={() => (docMenu = null)} />
+<NewDocSheet
+	open={!!newDoc}
+	start={newDoc?.start ?? null}
+	folderId={f.id}
+	onclose={() => (newDoc = null)}
+/>
 <FolderSheet open={!!editing} folder={editing} tags={data.tags} onclose={() => (editing = null)} />

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { PASSWORD_MAX, isPasswordValid } from '$lib/rules/password';
 import { THEMES } from '$lib/theme';
+import { COLOR_KEYS, FOLDER_ICONS } from '$lib/folders';
 
 export const USERNAME_RE = /^[A-Za-z0-9_]{3,20}$/;
 
@@ -92,3 +93,28 @@ export function safeNext(next: string | null): string {
 
 /** Réglages de l'appli, enregistrés sur le compte. */
 export const preferencesSchema = z.object({ theme: z.enum(THEMES) });
+
+// ---------------------------------------------------------------------
+// Dossiers et tags
+// ---------------------------------------------------------------------
+export const cuidSchema = z.string().regex(/^[a-z0-9]{20,32}$/);
+const color = z.enum(COLOR_KEYS as [string, ...string[]]);
+
+export const folderSchema = z.object({
+	name: z.string().trim().min(1, 'Donne un nom au dossier').max(60, '60 caractères maximum'),
+	description: z.string().trim().max(600, '600 caractères maximum').default(''),
+	icon: z.enum(FOLDER_ICONS),
+	color,
+	imageId: cuidSchema.nullable().optional(),
+	tagIds: z.array(cuidSchema).max(20).default([])
+});
+
+export const tagSchema = z.object({
+	name: z
+		.string()
+		.trim()
+		.min(1, 'Donne un nom au tag')
+		.max(30, '30 caractères maximum')
+		.transform((s) => s.replace(/\s+/g, ' ')),
+	color
+});

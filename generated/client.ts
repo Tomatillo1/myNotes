@@ -64,3 +64,18 @@ export type RateLimit = Prisma.RateLimitModel
  * 
  */
 export type Image = Prisma.ImageModel
+/**
+ * Model Folder
+ * 
+ */
+export type Folder = Prisma.FolderModel
+/**
+ * Model Tag
+ * 
+ */
+export type Tag = Prisma.TagModel
+/**
+ * Model FolderTag
+ * 
+ */
+export type FolderTag = Prisma.FolderTagModel

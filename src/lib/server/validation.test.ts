@@ -5,7 +5,9 @@ import {
 	profileSchema,
 	registerSchema,
 	resetTokenSchema,
-	safeNext
+	safeNext,
+	folderSchema,
+	tagSchema
 } from './validation';
 
 describe('validation des entrées', () => {
@@ -48,5 +50,22 @@ describe('réglages et redirections', () => {
 		expect(safeNext('/profil')).toBe('/profil');
 		expect(safeNext('//pirate.fr')).toBe('/');
 		expect(safeNext(null)).toBe('/');
+	});
+});
+
+describe('dossiers et tags', () => {
+	it('dossier : nom obligatoire, icône et couleur de la liste', () => {
+		const ok = { name: '  Les Rois maudits ', icon: 'crown', color: 'bleu' };
+		const r = folderSchema.parse(ok);
+		expect(r.name).toBe('Les Rois maudits');
+		expect(r.tagIds).toEqual([]);
+		expect(folderSchema.safeParse({ ...ok, name: '   ' }).success).toBe(false);
+		expect(folderSchema.safeParse({ ...ok, icon: 'pirate' }).success).toBe(false);
+		expect(folderSchema.safeParse({ ...ok, color: '#ff0000' }).success).toBe(false);
+	});
+
+	it('tag : espaces nettoyés, 30 caractères maximum', () => {
+		expect(tagSchema.parse({ name: ' Moyen   Âge ', color: 'rose' }).name).toBe('Moyen Âge');
+		expect(tagSchema.safeParse({ name: 'x'.repeat(31), color: 'rose' }).success).toBe(false);
 	});
 });

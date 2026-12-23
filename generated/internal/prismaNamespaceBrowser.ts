@@ -55,7 +55,10 @@ export const ModelName = {
   Session: 'Session',
   PasswordResetToken: 'PasswordResetToken',
   RateLimit: 'RateLimit',
-  Image: 'Image'
+  Image: 'Image',
+  Folder: 'Folder',
+  Tag: 'Tag',
+  FolderTag: 'FolderTag'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -134,6 +137,41 @@ export const ImageScalarFieldEnum = {
 } as const
 
 export type ImageScalarFieldEnum = (typeof ImageScalarFieldEnum)[keyof typeof ImageScalarFieldEnum]
+
+
+export const FolderScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  description: 'description',
+  imageId: 'imageId',
+  icon: 'icon',
+  color: 'color',
+  openedAt: 'openedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FolderScalarFieldEnum = (typeof FolderScalarFieldEnum)[keyof typeof FolderScalarFieldEnum]
+
+
+export const TagScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  color: 'color',
+  createdAt: 'createdAt'
+} as const
+
+export type TagScalarFieldEnum = (typeof TagScalarFieldEnum)[keyof typeof TagScalarFieldEnum]
+
+
+export const FolderTagScalarFieldEnum = {
+  folderId: 'folderId',
+  tagId: 'tagId'
+} as const
+
+export type FolderTagScalarFieldEnum = (typeof FolderTagScalarFieldEnum)[keyof typeof FolderTagScalarFieldEnum]
 
 
 export const SortOrder = {

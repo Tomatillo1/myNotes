@@ -2479,3 +2479,670 @@
 		margin-top: 22px;
 	}
 }
+
+/* =========================================================
+   myNotes — dossiers et tags (étape 1)
+   ========================================================= */
+@layer components {
+	/* ---------- Pastilles (tags) */
+	.chip-row {
+		display: flex;
+		gap: 8px;
+		margin: 14px -16px 0;
+		padding: 0 16px 2px;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+	.chip-row::-webkit-scrollbar {
+		display: none;
+	}
+	.chip-wrap {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 7px;
+	}
+	.chip {
+		border: 1px solid var(--border);
+		font-weight: 500;
+		padding: 0 12px;
+		text-decoration: none;
+		cursor: pointer;
+		animation: none;
+	}
+	.chip i {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		flex: none;
+	}
+	.chip.on {
+		background: var(--primary);
+		border-color: var(--primary);
+		color: var(--on-primary);
+	}
+	.chip.on i {
+		box-shadow: 0 0 0 1.5px var(--on-primary);
+	}
+	.chip.dashed {
+		background: transparent;
+		border-style: dashed;
+		color: var(--text-muted);
+	}
+	.chip.dashed .ico {
+		opacity: 1;
+	}
+	.link-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		background: none;
+		border: 0;
+		padding: 6px 0;
+		cursor: pointer;
+		font: inherit;
+		font-size: 14px;
+		font-weight: 600;
+		color: var(--link);
+	}
+	.link-btn .ico {
+		width: 16px;
+		height: 16px;
+	}
+
+	/* ---------- Barre au-dessus des listes : nombre, tri, affichage */
+	.list-bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin: 18px 0 12px;
+		font-size: 13.5px;
+		color: var(--text-muted);
+	}
+	.sort-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		background: none;
+		border: 0;
+		padding: 0;
+		font: inherit;
+		font-weight: 500;
+		color: var(--text);
+		cursor: pointer;
+	}
+	.sort-btn .ico {
+		width: 14px;
+		height: 14px;
+	}
+	.view-toggle {
+		display: flex;
+		padding: 2px;
+		border-radius: 9px;
+		background: var(--night-soft);
+	}
+	.view-toggle button {
+		width: 34px;
+		height: 30px;
+		display: grid;
+		place-items: center;
+		border: 0;
+		border-radius: 7px;
+		background: transparent;
+		color: var(--text-muted);
+		cursor: pointer;
+	}
+	.view-toggle button.on {
+		background: var(--bg);
+		color: var(--text);
+		box-shadow: 0 1px 2px rgba(16, 24, 40, 0.14);
+	}
+	.view-toggle .ico {
+		width: 18px;
+		height: 18px;
+	}
+
+	/* ---------- Visuel d'un dossier : image, sinon icône sur sa couleur */
+	.folder-visual {
+		position: relative;
+		display: grid;
+		place-items: center;
+		aspect-ratio: 4 / 3;
+		border-radius: 12px;
+		overflow: hidden;
+		background: var(--fc);
+		color: #fff;
+	}
+	.folder-visual img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		max-width: none;
+		object-fit: cover;
+	}
+	.folder-visual > .ico {
+		width: 34%;
+		height: 34%;
+	}
+	.folder-visual.small {
+		width: 52px;
+		height: 52px;
+		flex: none;
+		aspect-ratio: auto;
+		border-radius: 10px;
+	}
+	.folder-visual.small > .ico {
+		width: 24px;
+		height: 24px;
+	}
+
+	/* ---------- Galerie et lignes de dossiers */
+	.folder-grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 18px 14px;
+		padding-bottom: 90px;
+	}
+	.folder-card {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		color: var(--text);
+		text-decoration: none;
+		-webkit-touch-callout: none;
+		user-select: none;
+	}
+	.folder-card b {
+		margin-top: 8px;
+		font-size: 15px;
+		font-weight: 600;
+		line-height: 1.25;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+	.folder-card small {
+		margin-top: 2px;
+		font-size: 12.5px;
+		color: var(--text-muted);
+	}
+	.folder-rows {
+		padding-bottom: 90px;
+	}
+	.folder-row {
+		display: flex;
+		align-items: center;
+		gap: 13px;
+		padding: 10px 0;
+		border-bottom: 1px solid var(--border);
+		color: var(--text);
+		text-decoration: none;
+		-webkit-touch-callout: none;
+		user-select: none;
+	}
+	.fr-text {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+	}
+	.fr-text b {
+		font-size: 15px;
+		font-weight: 600;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.fr-text small {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px 9px;
+		font-size: 12px;
+		color: var(--text-muted);
+	}
+	.folder-row .chev {
+		width: 16px;
+		height: 16px;
+		color: var(--text-muted);
+	}
+	.tag-dots {
+		display: inline-flex;
+		flex-wrap: wrap;
+		gap: 4px 9px;
+		margin-top: 5px;
+		font-size: 11.5px;
+		color: var(--text-muted);
+	}
+	.fr-text .tag-dots {
+		margin-top: 0;
+	}
+	.tag-dots > span {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+	}
+	.tag-dots i {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+	}
+	.filter-empty {
+		text-align: center;
+		padding: 40px 20px;
+		color: var(--text-muted);
+	}
+	.filter-empty .btn {
+		margin-top: 14px;
+	}
+
+	/* ---------- Bouton « + » rond en bas à droite */
+	.fab {
+		position: fixed;
+		right: max(20px, calc(50vw - 240px + 20px));
+		bottom: calc(env(safe-area-inset-bottom) + 24px);
+		z-index: 20;
+		width: 58px;
+		height: 58px;
+		display: grid;
+		place-items: center;
+		border: 0;
+		border-radius: 50%;
+		background: var(--fab-bg);
+		color: var(--fab-text);
+		box-shadow: var(--fab-shadow);
+		cursor: pointer;
+		transition: transform 0.2s var(--ease-bounce);
+	}
+	.fab:active {
+		transform: scale(0.94);
+	}
+	.fab .ico {
+		width: 28px;
+		height: 28px;
+	}
+
+	/* ---------- Feuilles : titres, formulaires, choix */
+	.sheet-title {
+		font-size: 18px;
+		font-weight: 700;
+		margin-bottom: 14px;
+	}
+	.label-row {
+		display: block;
+		margin: 16px 0 8px;
+		font-size: 12.5px;
+		font-weight: 600;
+		color: var(--text-muted);
+	}
+	.label-row span {
+		font-weight: 400;
+	}
+	.text-input {
+		width: 100%;
+		min-height: 46px;
+		padding: 11px 14px;
+		border-radius: 12px;
+		border: var(--input-border);
+		background: var(--input-bg);
+		color: var(--text);
+		font: inherit;
+		font-size: 16px;
+		line-height: 1.4;
+		resize: vertical;
+	}
+	.text-input:focus {
+		outline: none;
+		border-color: var(--primary);
+		box-shadow: 0 0 0 3px var(--focus);
+	}
+	.text-input::placeholder {
+		color: var(--text-muted);
+		opacity: 0.8;
+	}
+	.swatches {
+		display: flex;
+		justify-content: space-between;
+		gap: 6px;
+		margin-top: 12px;
+	}
+	.swatch {
+		width: 30px;
+		height: 30px;
+		border-radius: 50%;
+		border: 0;
+		cursor: pointer;
+	}
+	.swatch.on {
+		box-shadow:
+			0 0 0 2px var(--sheet-bg),
+			0 0 0 4px var(--text);
+	}
+	.icon-grid {
+		display: grid;
+		grid-template-columns: repeat(6, 1fr);
+		gap: 7px;
+		max-height: 148px;
+		overflow-y: auto;
+		padding: 2px;
+	}
+	.icon-grid button {
+		height: 42px;
+		display: grid;
+		place-items: center;
+		border-radius: 10px;
+		border: 0;
+		background: var(--night-soft);
+		box-shadow: inset 0 0 0 1px var(--border);
+		color: var(--text);
+		cursor: pointer;
+	}
+	.icon-grid button.on {
+		background: var(--fc);
+		color: #fff;
+		box-shadow: none;
+	}
+	.icon-grid .ico {
+		width: 21px;
+		height: 21px;
+	}
+	.ff-visual {
+		display: flex;
+		gap: 14px;
+		align-items: center;
+	}
+	.ff-visual .ff-preview {
+		width: 112px;
+		flex: none;
+	}
+	.ff-photo {
+		flex: 1;
+		min-width: 0;
+	}
+	.ff-photo .photo-btns {
+		flex-direction: column;
+		gap: 8px;
+	}
+	.ff-submit {
+		margin-top: 22px;
+	}
+	.inline-add {
+		display: flex;
+		gap: 8px;
+		margin-top: 10px;
+	}
+	.inline-add .btn {
+		width: auto;
+		height: 46px;
+		flex: none;
+	}
+	.option-list {
+		display: flex;
+		flex-direction: column;
+		border-radius: 14px;
+		background: var(--surface);
+		overflow: hidden;
+	}
+	.option-list button {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 15px 14px;
+		border: 0;
+		border-bottom: 1px solid var(--border);
+		background: transparent;
+		color: var(--text);
+		font: inherit;
+		font-size: 15px;
+		text-align: left;
+		cursor: pointer;
+	}
+	.option-list button:last-child {
+		border-bottom: 0;
+	}
+	.option-list button.danger {
+		color: var(--danger);
+	}
+	.option-list .ico {
+		width: 20px;
+		height: 20px;
+	}
+	.btn-text {
+		background: none;
+		border: 0;
+		padding: 8px 4px;
+		font: inherit;
+		font-size: 14px;
+		font-weight: 600;
+		color: var(--link);
+		cursor: pointer;
+	}
+	.btn-text.danger {
+		color: var(--danger);
+	}
+
+	/* ---------- Feuille « Mes tags » */
+	.tag-list {
+		display: flex;
+		flex-direction: column;
+		margin-top: 8px;
+	}
+	.tag-line {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 13px 2px;
+		border: 0;
+		border-bottom: 1px solid var(--border);
+		background: transparent;
+		color: var(--text);
+		font: inherit;
+		font-size: 15px;
+		text-align: left;
+		cursor: pointer;
+	}
+	.tag-line i {
+		width: 12px;
+		height: 12px;
+		border-radius: 50%;
+		flex: none;
+	}
+	.tag-line b {
+		flex: 1;
+		font-weight: 500;
+	}
+	.tag-line small {
+		color: var(--text-muted);
+		font-size: 13px;
+	}
+	.tag-line .ico {
+		width: 17px;
+		height: 17px;
+		color: var(--text-muted);
+	}
+	.tag-line.add {
+		color: var(--link);
+		font-weight: 600;
+		border-bottom: 0;
+	}
+	.tag-line.add .ico {
+		color: var(--link);
+	}
+	.tag-edit {
+		padding: 12px;
+		margin: 6px 0;
+		border-radius: 14px;
+		background: var(--surface);
+	}
+	.tag-edit-actions {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin-top: 14px;
+	}
+	.tag-edit-actions .btn {
+		width: auto;
+		height: 42px;
+		margin: 0;
+		font-size: 14px;
+	}
+	.tag-edit-actions .btn-text {
+		margin-right: auto;
+	}
+
+	/* ---------- Page d'un dossier */
+	.folder-page {
+		padding: 0 0 28px;
+	}
+	.folder-banner {
+		position: relative;
+	}
+	.folder-banner .banner {
+		aspect-ratio: auto;
+		height: calc(env(safe-area-inset-top) + 200px);
+		border-radius: 0;
+	}
+	.folder-banner .banner > .ico {
+		width: 72px;
+		height: 72px;
+		margin-top: env(safe-area-inset-top);
+	}
+	.folder-banner::after {
+		content: '';
+		position: absolute;
+		inset: 0 0 auto;
+		height: 110px;
+		background: linear-gradient(rgba(0, 0, 0, 0.32), transparent);
+		pointer-events: none;
+	}
+	.banner-bar {
+		position: absolute;
+		z-index: 1;
+		top: calc(env(safe-area-inset-top) + 10px);
+		left: 16px;
+		right: 16px;
+		display: flex;
+		justify-content: space-between;
+	}
+	.round-btn.on-img {
+		width: 38px;
+		height: 38px;
+		background: rgba(0, 0, 0, 0.38);
+		border: 0;
+		color: #fff;
+		backdrop-filter: blur(6px);
+	}
+	.round-btn.on-img .ico {
+		width: 20px;
+		height: 20px;
+	}
+	.folder-body {
+		position: relative;
+		margin-top: -22px;
+		padding: 20px 16px 0;
+		border-radius: 22px 22px 0 0;
+		background: var(--bg);
+	}
+	.folder-title {
+		font-size: 32px;
+		line-height: 1.08;
+	}
+	.folder-desc {
+		margin-top: 8px;
+		font-size: 14.5px;
+		line-height: 1.5;
+		color: var(--text-muted);
+		white-space: pre-line;
+		display: -webkit-box;
+		-webkit-line-clamp: 3;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+	.folder-desc.open {
+		-webkit-line-clamp: unset;
+		display: block;
+	}
+	.folder-tags {
+		margin-top: 12px;
+	}
+	.doc-empty {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 14px;
+		padding: 30px 0 10px;
+		text-align: center;
+	}
+	.doc-empty h2 {
+		font-size: 17px;
+		font-weight: 600;
+	}
+	.doc-empty-btns {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 10px;
+		width: 100%;
+	}
+	.doc-type-btn {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 12px;
+		border: 1px solid var(--border);
+		border-radius: 14px;
+		background: var(--surface);
+		color: var(--text);
+		font: inherit;
+		font-size: 15px;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.doc-type-btn:disabled {
+		opacity: 0.55;
+		cursor: default;
+	}
+	.dt {
+		width: 38px;
+		height: 38px;
+		flex: none;
+		display: grid;
+		place-items: center;
+		border-radius: 10px;
+		color: #fff;
+	}
+	.dt .ico {
+		width: 20px;
+		height: 20px;
+	}
+}
+
+@layer components {
+	/* Recadrage d'une photo : plein écran, au-dessus des feuilles */
+	.crop {
+		position: fixed;
+		inset: 0;
+		z-index: 100;
+		display: flex;
+		flex-direction: column;
+		background: #05080d;
+		color: #fff;
+		padding-top: env(safe-area-inset-top);
+	}
+}
+
+@layer components {
+	/* Zone hors cadre assombrie au-dessus de la photo (le cadre reste net) */
+	.crop-frame {
+		outline-color: #fff;
+		box-shadow: none;
+	}
+	.crop-frame::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		box-shadow: 0 0 0 4000px rgba(5, 8, 13, 0.72);
+		pointer-events: none;
+	}
+}

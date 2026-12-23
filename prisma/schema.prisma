@@ -39,6 +39,8 @@ model User {
   sessions    Session[]
   resetTokens PasswordResetToken[]
   images      Image[]
+  folders     Folder[]
+  tags        Tag[]
 }
 
 // ==============================
@@ -104,4 +106,53 @@ model Image {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+}
+
+// ==============================
+// DOSSIERS (souvent un par livre) ET TAGS
+// ==============================
+model Folder {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  description String   @default("")
+  /// Image choisie (table Image, type FOLDER) ; sinon icône + couleur
+  imageId     String?
+  /// Icône Phosphor (liste FOLDER_ICONS de src/lib/folders.ts)
+  icon        String   @default("book")
+  /// Couleur au choix (clé de USER_COLORS : bleu, vert, rose…)
+  color       String   @default("bleu")
+  /// Dernière ouverture : tri « Récents »
+  openedAt    DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tags FolderTag[]
+
+  @@index([userId, openedAt])
+}
+
+model Tag {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  color     String   @default("bleu")
+  createdAt DateTime @default(now())
+
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folders FolderTag[]
+
+  @@unique([userId, name])
+}
+
+model FolderTag {
+  folderId String
+  tagId    String
+
+  folder Folder @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([folderId, tagId])
+  @@index([tagId])
 }

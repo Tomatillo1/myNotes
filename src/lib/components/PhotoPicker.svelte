@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { downscale, loadImage, uploadPhoto, type PhotoKind, type Uploaded } from '$lib/photo';
+	import { portal } from '$lib/portal';
 	import CropView from './CropView.svelte';
 	import Icon from './Icon.svelte';
 
 	/**
-	 * Boutons « Appareil photo » / « Galerie » → recadrage (couverture, dossier) → envoi.
-	 * Pour une page de citation : pas de recadrage, la photo est seulement réduite.
+	 * Boutons « Appareil photo » / « Galerie » → recadrage (dossier, portrait) → envoi.
+	 * Pour un document Image : pas de recadrage, la photo est seulement réduite.
 	 */
 	type Props = {
 		kind: PhotoKind;
@@ -23,9 +24,9 @@
 	}: Props = $props();
 
 	const SPEC = {
-		COVER: { aspect: 2 / 3, out: { w: 600, h: 900 }, title: 'Recadrer la couverture' },
-		FOLDER: { aspect: 1, out: { w: 600, h: 600 }, title: 'Recadrer l’image' },
-		QUOTE: null
+		FOLDER: { aspect: 4 / 3, out: { w: 1200, h: 900 }, title: 'Recadrer l’image' },
+		DOCUMENT: null,
+		PERSON: { aspect: 1, out: { w: 400, h: 400 }, title: 'Recadrer le portrait' }
 	} as const;
 
 	let cam: HTMLInputElement | undefined = $state();
@@ -83,15 +84,17 @@
 
 {#if cropping && SPEC[kind]}
 	{@const sp = SPEC[kind]!}
-	<CropView
-		img={cropping}
-		aspect={sp.aspect}
-		out={sp.out}
-		title={sp.title}
-		oncancel={() => (cropping = null)}
-		ondone={(b) => {
-			cropping = null;
-			send(b);
-		}}
-	/>
+	<div use:portal>
+		<CropView
+			img={cropping}
+			aspect={sp.aspect}
+			out={sp.out}
+			title={sp.title}
+			oncancel={() => (cropping = null)}
+			ondone={(b) => {
+				cropping = null;
+				send(b);
+			}}
+		/>
+	</div>
 {/if}

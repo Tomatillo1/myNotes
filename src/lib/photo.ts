@@ -2,7 +2,7 @@
  * Photos côté navigateur : lecture du fichier choisi, recadrage / réduction dans un canvas,
  * envoi au serveur (POST /images). Les iPhone convertissent les HEIC en JPEG à la sélection.
  */
-export type PhotoKind = 'COVER' | 'FOLDER' | 'QUOTE';
+export type PhotoKind = 'FOLDER' | 'DOCUMENT' | 'PERSON';
 export type Uploaded = { id: string; url: string; width: number; height: number };
 
 /** Charge une image (fichier) en élément <img> décodé, orientation EXIF appliquée. */
@@ -44,13 +44,13 @@ export async function cropTo(
 	c.height = out.h;
 	const ctx = c.getContext('2d')!;
 	ctx.imageSmoothingQuality = 'high';
-	ctx.fillStyle = '#0e1521';
+	ctx.fillStyle = '#ffffff';
 	ctx.fillRect(0, 0, out.w, out.h);
 	ctx.drawImage(img, src.x, src.y, src.w, src.h, 0, 0, out.w, out.h);
 	return toBlob(c);
 }
 
-/** Réduit une photo (page de livre) à `max` px de côté, sans recadrage. */
+/** Réduit une photo (document Image) à `max` px de côté, sans recadrage. */
 export async function downscale(img: HTMLImageElement, max = 1600): Promise<Blob> {
 	const r = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
 	const w = Math.round(img.naturalWidth * r);

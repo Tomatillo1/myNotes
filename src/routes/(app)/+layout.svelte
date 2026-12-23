@@ -45,6 +45,10 @@
 	const NEEDS_NET = [
 		'.plus-btn',
 		'.fab',
+		'.chip.dashed',
+		'.home-empty .btn-primary',
+		'.option-list button',
+		'.tag-line',
 		'.avatar-edit',
 		'.seg-theme button',
 		'button[type="submit"]',

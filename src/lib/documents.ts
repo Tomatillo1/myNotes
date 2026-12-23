@@ -45,6 +45,8 @@ export type DocSummary = {
 	title: string;
 	/** Début du texte (Texte) ou de la légende (Image) */
 	excerpt: string;
+	/** Image : miniature (≈ 360 px) pour la liste du dossier */
+	thumb: string | null;
 	updatedAt: string;
 };
 

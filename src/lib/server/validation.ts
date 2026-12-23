@@ -130,7 +130,12 @@ export const newDocSchema = z.discriminatedUnion('type', [
 		title: docTitle.optional(),
 		html: z.string().max(300_000).optional()
 	}),
-	z.object({ type: z.literal('IMAGE'), imageId: cuidSchema, title: docTitle.optional() })
+	z.object({
+		type: z.literal('IMAGE'),
+		imageId: cuidSchema,
+		title: docTitle.optional(),
+		caption: z.string().max(2000, '2 000 caractères maximum').optional()
+	})
 ]);
 
 export const docPatchSchema = z

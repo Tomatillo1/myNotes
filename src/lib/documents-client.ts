@@ -17,8 +17,11 @@ async function send<T = unknown>(url: string, method: string, body?: unknown): P
 
 export const createTextDoc = (folderId: string) =>
 	send<DocSummary>(`/dossiers/${folderId}/documents`, 'POST', { type: 'TEXTE' });
-export const createImageDoc = (folderId: string, imageId: string) =>
-	send<DocSummary>(`/dossiers/${folderId}/documents`, 'POST', { type: 'IMAGE', imageId });
+export const createImageDoc = (
+	folderId: string,
+	imageId: string,
+	d: { title?: string; caption?: string } = {}
+) => send<DocSummary>(`/dossiers/${folderId}/documents`, 'POST', { type: 'IMAGE', imageId, ...d });
 
 export type DocPatch = {
 	title?: string;

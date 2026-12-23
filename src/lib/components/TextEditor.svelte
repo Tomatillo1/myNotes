@@ -7,7 +7,7 @@
 </script>
 
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 	import { Editor } from '@tiptap/core';
 	import StarterKit from '@tiptap/starter-kit';
 	import Highlight from '@tiptap/extension-highlight';
@@ -17,7 +17,9 @@
 	import Icon from './Icon.svelte';
 
 	/**
-	 * Éditeur de texte (Tiptap) + barre d'outils collée au-dessus du clavier :
+	 * Éditeur de texte (Tiptap) + barre d'outils EN HAUT de l'écran (sous la barre du document),
+	 * toujours visible : sur iPhone, une barre au-dessus du clavier tremblait et passait sous la
+	 * barre ▲ ▼ ✓ de Safari. Boutons :
 	 * Aa (titre, sous-titre, taille), gras, italique, souligné, surligneur (5 couleurs),
 	 * couleur du texte, listes, citation, scan de texte.
 	 */
@@ -27,15 +29,19 @@
 		onscan: () => void;
 		/** L'éditeur est prêt (pour insérer le texte d'un scan). */
 		onready?: (api: EditorApi) => void;
+		/** Barre du document (retour, « Enregistré », •••), collée en haut avec la barre d'outils. */
+		head: Snippet;
+		/** Titre du document, entre la barre et le texte. */
+		title: Snippet;
 	};
-	let { content, onchange, onscan, onready }: Props = $props();
+	let { content, onchange, onscan, onready, head, title }: Props = $props();
 
 	let el: HTMLDivElement | undefined = $state();
 	let editor = $state<Editor | null>(null);
 	let tick = $state(0);
 	let panel = $state<'aa' | 'mark' | 'color' | null>(null);
-	let focused = $state(false);
-	let kb = $state(0);
+	let shift = $state(0);
+	let dead = false;
 
 	const is = (name: string, attrs?: Record<string, unknown>) => {
 		void tick;
@@ -68,15 +74,12 @@
 				attributes: { class: 'prose', 'aria-label': 'Texte du document', spellcheck: 'true' }
 			},
 			onUpdate: ({ editor: e }) => onchange(e.isEmpty ? '' : e.getHTML()),
-			onTransaction: () => {
-				tick++;
-				keepCaretVisible();
-			},
-			onFocus: () => (focused = true),
-			onBlur: () => {
-				focused = false;
-				panel = null;
-			}
+			// Mise à jour de la barre (gras actif…) hors du rendu en cours : une transaction peut
+			// arriver pendant la fermeture de la page (state_unsafe_mutation)
+			onTransaction: () =>
+				queueMicrotask(() => {
+					if (!dead) tick++;
+				})
 		});
 		editor = ed;
 		onready?.({
@@ -90,11 +93,15 @@
 			setContent: (html) => ed.commands.setContent(html, { emitUpdate: false }),
 			focus: () => ed.commands.focus('end')
 		});
-		return () => ed.destroy();
+		return () => {
+			dead = true;
+			ed.destroy();
+		};
 	});
 
-	// Barre d'outils au-dessus du clavier (Safari ne réduit pas la page : on suit la zone visible).
-	// Mise à jour au plus une fois par image et seulement si la valeur change.
+	// Clavier ouvert : Safari décale la zone visible vers le bas de la page (pageTop). La barre,
+	// collée en haut, est décalée d'autant pour rester en haut de ce qu'on voit. Une mise à jour
+	// par image au plus, seulement si la valeur change (pas de va-et-vient avec Safari).
 	$effect(() => {
 		const vv = window.visualViewport;
 		if (!vv) return;
@@ -102,8 +109,8 @@
 		let last = -1;
 		const apply = () => {
 			frame = 0;
-			const v = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
-			if (Math.abs(v - last) > 1) kb = last = v;
+			const v = Math.max(0, Math.round(vv.pageTop));
+			if (Math.abs(v - last) > 1) shift = last = v;
 		};
 		const update = () => {
 			if (!frame) frame = requestAnimationFrame(apply);
@@ -118,43 +125,85 @@
 		};
 	});
 
-	/** Le curseur ne doit pas finir caché sous la barre d'outils. */
-	function keepCaretVisible() {
-		if (!editor?.isFocused) return;
-		requestAnimationFrame(() => {
-			if (!editor) return;
-			const vv = window.visualViewport;
-			const bottom = (vv ? vv.offsetTop + vv.height : innerHeight) - 64;
-			try {
-				const c = editor.view.coordsAtPos(editor.state.selection.head);
-				if (c.bottom > bottom) window.scrollBy({ top: c.bottom - bottom + 8 });
-			} catch {
-				/* position hors du document : rien à faire */
-			}
-		});
-	}
-
 	const run = (fn: (c: ReturnType<Editor['chain']>) => ReturnType<Editor['chain']>) => {
 		if (editor) fn(editor.chain().focus()).run();
 		// Un choix fait dans un panneau (titre, couleur…) le referme
 		panel = null;
 	};
 	const toggle = (p: typeof panel) => (panel = panel === p ? null : p);
-	/** Garde le clavier ouvert quand on touche la barre. */
+	/** Toucher la barre ne fait pas perdre le texte sélectionné ni le clavier. */
 	const keep = (e: Event) => e.preventDefault();
 </script>
 
-<div class="editor" bind:this={el}></div>
-
 <div
-	class="tb-wrap"
-	class:kb={kb > 0}
-	style:bottom={kb ? `${kb}px` : undefined}
+	class="ed-head"
+	style:transform={shift ? `translateY(${shift}px)` : undefined}
 	onmousedown={keep}
+	onpointerdown={keep}
 	role="toolbar"
 	aria-label="Mise en forme"
 	tabindex="-1"
 >
+	{@render head()}
+	<div class="toolbar">
+		<button
+			type="button"
+			class:on={panel === 'aa'}
+			aria-label="Titres et taille"
+			onclick={() => toggle('aa')}><Icon name="text-aa" /></button
+		>
+		<button
+			type="button"
+			class:on={is('bold')}
+			aria-label="Gras"
+			onclick={() => run((c) => c.toggleBold())}><Icon name="text-b" /></button
+		>
+		<button
+			type="button"
+			class:on={is('italic')}
+			aria-label="Italique"
+			onclick={() => run((c) => c.toggleItalic())}><Icon name="text-italic" /></button
+		>
+		<button
+			type="button"
+			class:on={is('underline')}
+			aria-label="Souligné"
+			onclick={() => run((c) => c.toggleUnderline())}><Icon name="text-underline" /></button
+		>
+		<button
+			type="button"
+			class:on={panel === 'mark' || is('highlight')}
+			aria-label="Surligneur"
+			onclick={() => toggle('mark')}><Icon name="highlighter" /></button
+		>
+		<button
+			type="button"
+			class:on={panel === 'color'}
+			aria-label="Couleur du texte"
+			onclick={() => toggle('color')}><Icon name="palette" /></button
+		>
+		<button
+			type="button"
+			class:on={is('bulletList')}
+			aria-label="Liste à puces"
+			onclick={() => run((c) => c.toggleBulletList())}><Icon name="list-bullets" /></button
+		>
+		<button
+			type="button"
+			class:on={is('orderedList')}
+			aria-label="Liste numérotée"
+			onclick={() => run((c) => c.toggleOrderedList())}><Icon name="list-numbers" /></button
+		>
+		<button
+			type="button"
+			class:on={is('blockquote')}
+			aria-label="Citation"
+			onclick={() => run((c) => c.toggleBlockquote())}><Icon name="quotes" /></button
+		>
+		<button type="button" aria-label="Scanner du texte (photo)" onclick={onscan}
+			><Icon name="camera" /></button
+		>
+	</div>
 	{#if panel === 'aa'}
 		<div class="tb-panel">
 			<button
@@ -226,63 +275,7 @@
 			{/each}
 		</div>
 	{/if}
-	<div class="toolbar" class:show={focused || !!panel}>
-		<button
-			type="button"
-			class:on={panel === 'aa'}
-			aria-label="Titres et taille"
-			onclick={() => toggle('aa')}><Icon name="text-aa" /></button
-		>
-		<button
-			type="button"
-			class:on={is('bold')}
-			aria-label="Gras"
-			onclick={() => run((c) => c.toggleBold())}><Icon name="text-b" /></button
-		>
-		<button
-			type="button"
-			class:on={is('italic')}
-			aria-label="Italique"
-			onclick={() => run((c) => c.toggleItalic())}><Icon name="text-italic" /></button
-		>
-		<button
-			type="button"
-			class:on={is('underline')}
-			aria-label="Souligné"
-			onclick={() => run((c) => c.toggleUnderline())}><Icon name="text-underline" /></button
-		>
-		<button
-			type="button"
-			class:on={panel === 'mark' || is('highlight')}
-			aria-label="Surligneur"
-			onclick={() => toggle('mark')}><Icon name="highlighter" /></button
-		>
-		<button
-			type="button"
-			class:on={panel === 'color'}
-			aria-label="Couleur du texte"
-			onclick={() => toggle('color')}><Icon name="palette" /></button
-		>
-		<button
-			type="button"
-			class:on={is('bulletList')}
-			aria-label="Liste à puces"
-			onclick={() => run((c) => c.toggleBulletList())}><Icon name="list-bullets" /></button
-		>
-		<button
-			type="button"
-			class:on={is('orderedList')}
-			aria-label="Liste numérotée"
-			onclick={() => run((c) => c.toggleOrderedList())}><Icon name="list-numbers" /></button
-		>
-		<button
-			type="button"
-			class:on={is('blockquote')}
-			aria-label="Citation"
-			onclick={() => run((c) => c.toggleBlockquote())}><Icon name="quotes" /></button
-		>
-		<button type="button" aria-label="Scanner du texte (photo)" onclick={onscan}
-			><Icon name="camera" /></button
-		>
-	</div>
 </div>
+
+{@render title()}
+<div class="editor" bind:this={el}></div>

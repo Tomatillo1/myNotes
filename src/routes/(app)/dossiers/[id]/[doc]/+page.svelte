@@ -28,6 +28,9 @@
 	let capEl: HTMLTextAreaElement | undefined = $state();
 	let scanInput: HTMLInputElement | undefined = $state();
 	let scan = $state<{ p: number; step: string } | null>(null);
+	/** Texte reconnu, à relire / corriger avant de l'ajouter. */
+	let review = $state<{ text: string; photo: string } | null>(null);
+	let reviewZoom = $state(false);
 	let editorApi: EditorApi | null = null;
 
 	onMount(() => {
@@ -81,11 +84,7 @@
 				});
 				return;
 			}
-			editorApi?.insertText(text);
-			showToast({
-				title: 'Texte ajouté',
-				sub: 'Relis-le : la lecture n’est pas toujours parfaite.'
-			});
+			review = { text, photo: URL.createObjectURL(file) };
 		} catch {
 			scan = null;
 			showToast({
@@ -96,6 +95,17 @@
 					: 'Le premier scan demande une connexion.'
 			});
 		}
+	}
+
+	function closeReview(add: boolean) {
+		if (!review) return;
+		if (add && review.text.trim()) {
+			editorApi?.insertText(review.text.trim());
+			showToast({ title: 'Texte ajouté' });
+		}
+		URL.revokeObjectURL(review.photo);
+		review = null;
+		reviewZoom = false;
 	}
 
 	const STATUS = {
@@ -109,7 +119,7 @@
 
 <svelte:head><title>{title || 'Sans titre'} · myNotes</title></svelte:head>
 
-<main class="content doc-page" class:is-text={doc.type === 'TEXTE'}>
+{#snippet docBar()}
 	<header class="doc-bar">
 		<a class="doc-back" href={resolve(`/dossiers/${data.folder.id}`)} onclick={back}
 			><Icon name="back" /><span>{data.folder.name}</span></a
@@ -127,7 +137,9 @@
 			onclick={() => (menu = true)}><Icon name="dots" /></button
 		>
 	</header>
+{/snippet}
 
+{#snippet docTitle()}
 	<textarea
 		bind:this={titleEl}
 		class="doc-title display"
@@ -148,13 +160,17 @@
 			}
 		}}
 	></textarea>
+{/snippet}
 
+<main class="content doc-page" class:is-text={doc.type === 'TEXTE'}>
 	{#if doc.type === 'TEXTE'}
 		<TextEditor
 			content={doc.content}
 			onchange={(html) => save.change({ content: html })}
 			onscan={() => scanInput?.click()}
 			onready={(api) => (editorApi = api)}
+			head={docBar}
+			title={docTitle}
 		/>
 		<input
 			class="scan-input"
@@ -166,6 +182,8 @@
 			onchange={scanned}
 		/>
 	{:else if doc.type === 'IMAGE'}
+		{@render docBar()}
+		{@render docTitle()}
 		{#if doc.imageUrl}
 			<button
 				type="button"
@@ -208,6 +226,41 @@
 		<div class="progress"><i style:width="{Math.round(scan.p * 100)}%"></i></div>
 	{/if}
 </Sheet>
+
+<Sheet open={!!review} label="Texte scanné" onclose={() => closeReview(false)}>
+	{#if review}
+		<h3 class="sheet-title">Texte scanné</h3>
+		<button
+			type="button"
+			class="scan-photo"
+			aria-label="Agrandir la photo"
+			onclick={() => (reviewZoom = true)}
+		>
+			<img src={review.photo} alt="Page scannée" />
+			<span class="zoom-badge"><Icon name="arrows-out" /></span>
+		</button>
+		<p class="sheet-note">Relis et corrige si besoin, puis ajoute-le à ton texte.</p>
+		<textarea class="text-input scan-text" aria-label="Texte reconnu" bind:value={review.text}
+		></textarea>
+		<div class="sheet-actions">
+			<button type="button" class="btn btn-secondary" onclick={() => closeReview(false)}
+				>Annuler</button
+			>
+			<button
+				type="button"
+				class="btn btn-primary"
+				disabled={!review.text.trim()}
+				onclick={() => closeReview(true)}>Ajouter au texte</button
+			>
+		</div>
+	{/if}
+</Sheet>
+
+{#if reviewZoom && review}
+	<div use:portal>
+		<ZoomView src={review.photo} alt="Page scannée" onclose={() => (reviewZoom = false)} />
+	</div>
+{/if}
 
 <DocMenu
 	doc={menu ? { id: doc.id, title: title || 'Sans titre', type: doc.type } : null}

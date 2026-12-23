@@ -29,7 +29,7 @@
 	};
 	let { open, folderId, onclose, start = null }: Props = $props();
 
-	let mode = $state<'types' | 'image' | null>(null);
+	let mode = $state<'types' | 'image' | 'review' | null>(null);
 	let busy = $state<string | null>(null);
 	let result = $state<ImportResult | null>(null);
 	let cam: HTMLInputElement | undefined = $state();
@@ -47,6 +47,7 @@
 
 	function close() {
 		if (busy) return;
+		clearPending();
 		mode = null;
 		onclose();
 	}
@@ -71,21 +72,45 @@
 		else if (t === 'IMAGE') mode = 'image';
 	}
 
-	async function photos(e: Event) {
+	type Pending = { file: File; url: string; title: string; caption: string };
+	/** Photos choisies, à nommer / légender avant l'ajout (champs facultatifs). */
+	let pending = $state<Pending[]>([]);
+
+	function photos(e: Event) {
 		const input = e.currentTarget as HTMLInputElement;
 		const files = [...(input.files ?? [])].slice(0, 30);
 		input.value = '';
 		if (!files.length) return;
-		const made: string[] = [];
+		pending = [
+			...pending,
+			...files.map((file) => ({ file, url: URL.createObjectURL(file), title: '', caption: '' }))
+		];
+		mode = 'review';
+	}
+
+	function dropPending(i: number) {
+		URL.revokeObjectURL(pending[i].url);
+		pending = pending.filter((_, k) => k !== i);
+		if (!pending.length) mode = 'image';
+	}
+
+	function clearPending() {
+		for (const p of pending) URL.revokeObjectURL(p.url);
+		pending = [];
+	}
+
+	async function addPhotos() {
+		const list = pending;
+		let made = 0;
 		let failed = 0;
-		for (const [i, f] of files.entries()) {
-			busy =
-				files.length > 1 ? `Envoi des photos… ${i + 1} / ${files.length}` : 'Envoi de la photo…';
+		for (const [i, p] of list.entries()) {
+			busy = list.length > 1 ? `Envoi des photos… ${i + 1} / ${list.length}` : 'Envoi de la photo…';
 			let img: HTMLImageElement | null = null;
 			try {
-				img = await loadImage(f);
+				img = await loadImage(p.file);
 				const up = await uploadPhoto(await downscale(img, 2000), 'DOCUMENT');
-				made.push((await createImageDoc(folderId, up.id)).id);
+				await createImageDoc(folderId, up.id, { title: p.title, caption: p.caption });
+				made++;
 			} catch {
 				failed++;
 			} finally {
@@ -93,15 +118,11 @@
 			}
 		}
 		busy = null;
+		clearPending();
 		mode = null;
 		onclose();
-		if (made.length === 1 && !failed) {
-			await goto(resolve(`/dossiers/${folderId}/${made[0]}`));
-			return;
-		}
 		await invalidateAll();
-		if (made.length)
-			showToast({ title: `${plural(made.length, 'image')} ajoutée${made.length > 1 ? 's' : ''}` });
+		if (made) showToast({ title: `${plural(made, 'image')} ajoutée${made > 1 ? 's' : ''}` });
 		if (failed)
 			showToast({
 				tone: 'error',
@@ -164,6 +185,50 @@
 		>
 	</div>
 	{#if busy}<p class="sheet-note"><span class="spinner"></span>{busy}</p>{/if}
+</Sheet>
+
+<Sheet open={mode === 'review'} label="Nouvelles images" onclose={close}>
+	<h3 class="sheet-title">
+		{pending.length > 1 ? `${pending.length} nouvelles images` : 'Nouvelle image'}
+	</h3>
+	<div class="pending-list">
+		{#each pending as p, i (p.url)}
+			<div class="pending">
+				<div class="pending-photo">
+					<img src={p.url} alt="Photo {i + 1}" />
+					<button
+						type="button"
+						class="pending-x"
+						aria-label="Retirer cette photo"
+						disabled={!!busy}
+						onclick={() => dropPending(i)}><Icon name="x" /></button
+					>
+				</div>
+				<input
+					class="text-input"
+					maxlength="120"
+					placeholder="Titre (facultatif)"
+					aria-label="Titre de la photo {i + 1}"
+					bind:value={p.title}
+				/>
+				<textarea
+					class="text-input pending-cap"
+					rows="2"
+					maxlength="2000"
+					placeholder="Légende (facultatif)"
+					aria-label="Légende de la photo {i + 1}"
+					bind:value={p.caption}
+				></textarea>
+			</div>
+		{/each}
+	</div>
+	<button type="button" class="link-btn more-photos" disabled={!!busy} onclick={() => gal?.click()}
+		><Icon name="plus" />Ajouter d’autres photos</button
+	>
+	{#if busy}<p class="sheet-note"><span class="spinner"></span>{busy}</p>{/if}
+	<button type="button" class="btn btn-primary ff-submit" disabled={!!busy} onclick={addPhotos}>
+		{pending.length > 1 ? `Ajouter les ${pending.length} images` : 'Ajouter l’image'}
+	</button>
 </Sheet>
 
 <Sheet open={!!result} label="Import terminé" onclose={() => (result = null)}>

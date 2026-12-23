@@ -3428,7 +3428,7 @@
 		padding-bottom: 40px;
 	}
 	.doc-page.is-text {
-		padding-bottom: 140px;
+		padding-bottom: 50vh;
 	}
 	.doc-bar {
 		display: flex;
@@ -3500,23 +3500,29 @@
 		min-height: 50vh;
 		outline: none;
 		font-size: 16.5px;
-		line-height: 1.6;
+		line-height: 1.45;
 		color: var(--text);
 		overflow-wrap: anywhere;
 	}
+	/* Espacement serré, comme Notes : un retour à la ligne = une ligne de plus, pas un trou */
 	.prose > * + * {
-		margin-top: 0.6em;
+		margin-top: 0.15em;
+	}
+	.prose > * + :is(h2, h3, ul, ol, blockquote),
+	.prose > :is(h2, h3, ul, ol, blockquote) + * {
+		margin-top: 0.5em;
 	}
 	.prose h2 {
 		font-size: 1.3em;
 		font-weight: 700;
-		margin-top: 1.1em;
 		line-height: 1.3;
 	}
 	.prose h3 {
 		font-size: 1.1em;
 		font-weight: 700;
-		margin-top: 0.9em;
+	}
+	.prose > :is(h2, h3):not(:first-child) {
+		margin-top: 0.8em;
 	}
 	.prose ul,
 	.prose ol {
@@ -3529,7 +3535,7 @@
 		list-style: decimal;
 	}
 	.prose li + li {
-		margin-top: 0.25em;
+		margin-top: 0.1em;
 	}
 	.prose li p {
 		margin: 0;
@@ -3558,21 +3564,34 @@
 		pointer-events: none;
 	}
 
-	/* Barre d'outils, collée en bas (au-dessus du clavier quand il est ouvert) */
-	.tb-wrap {
-		position: fixed;
-		left: 0;
-		right: 0;
-		bottom: 0;
+	/* Barre du document + barre d'outils, collées en haut (Sheet-free : voir TextEditor.svelte) */
+	.ed-head {
+		position: sticky;
+		top: 0;
 		z-index: 30;
-		max-width: 480px;
-		margin: 0 auto;
+		margin: 0 -16px;
+		padding: calc(env(safe-area-inset-top) + 4px) 16px 0;
 		background: var(--bg);
-		border-top: 1px solid var(--border);
-		padding-bottom: env(safe-area-inset-bottom);
+		border-bottom: 1px solid var(--border);
+		will-change: transform;
 	}
-	.tb-wrap.kb {
-		padding-bottom: 0;
+	.doc-page.is-text {
+		padding-top: 0;
+	}
+	.ed-head .doc-bar {
+		min-height: 40px;
+	}
+	.ed-head .toolbar {
+		margin: 0 -12px;
+	}
+	.ed-head .tb-panel {
+		margin: 0 -16px;
+		padding: 8px 16px;
+		border-top: 1px solid var(--border);
+		border-bottom: 0;
+	}
+	.ed-head + .doc-title {
+		margin-top: 14px;
 	}
 	.toolbar {
 		display: flex;
@@ -3761,5 +3780,136 @@
 		text-align: center;
 		font-size: 12.5px;
 		color: rgba(255, 255, 255, 0.6);
+	}
+}
+
+@layer components {
+	/* Photos à nommer avant l'ajout */
+	.pending-list {
+		display: flex;
+		flex-direction: column;
+		gap: 18px;
+	}
+	.pending {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.pending-photo {
+		position: relative;
+		border-radius: 14px;
+		overflow: hidden;
+		background: var(--surface);
+	}
+	.pending-photo img {
+		display: block;
+		width: 100%;
+		max-height: 220px;
+		object-fit: contain;
+	}
+	.pending-x {
+		position: absolute;
+		top: 8px;
+		right: 8px;
+		width: 32px;
+		height: 32px;
+		display: grid;
+		place-items: center;
+		border: 0;
+		border-radius: 50%;
+		background: rgba(0, 0, 0, 0.5);
+		color: #fff;
+		cursor: pointer;
+	}
+	.pending-x .ico {
+		width: 16px;
+		height: 16px;
+	}
+	.pending-cap {
+		resize: none;
+		min-height: 64px;
+	}
+	.more-photos {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		margin-top: 14px;
+	}
+
+	/* Miniatures des documents Image */
+	.doc-tile.photo {
+		position: relative;
+		overflow: hidden;
+		background: var(--surface);
+	}
+	.doc-tile.photo img,
+	.doc-thumb img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.doc-thumb {
+		position: relative;
+		width: 40px;
+		height: 40px;
+		flex: none;
+		border-radius: 11px;
+		overflow: hidden;
+		background: var(--surface);
+	}
+	.type-badge {
+		position: absolute;
+		right: 4px;
+		bottom: 4px;
+		width: 20px;
+		height: 20px;
+		display: grid;
+		place-items: center;
+		border-radius: 6px;
+		color: #fff;
+		box-shadow: 0 0 0 1.5px var(--bg);
+	}
+	.type-badge .ico {
+		width: 12px;
+		height: 12px;
+	}
+	.doc-thumb .type-badge {
+		right: 2px;
+		bottom: 2px;
+		width: 15px;
+		height: 15px;
+		border-radius: 5px;
+	}
+	.doc-thumb .type-badge .ico {
+		width: 9px;
+		height: 9px;
+	}
+
+	/* Relecture d'un scan */
+	.scan-photo {
+		position: relative;
+		display: block;
+		width: 100%;
+		height: 120px;
+		padding: 0;
+		border: 0;
+		border-radius: 12px;
+		overflow: hidden;
+		background: var(--surface);
+		cursor: zoom-in;
+	}
+	.scan-photo img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.scan-text {
+		width: 100%;
+		min-height: 200px;
+		margin-top: 8px;
+		resize: vertical;
+		font: inherit;
+		font-size: 15px;
+		line-height: 1.45;
 	}
 }

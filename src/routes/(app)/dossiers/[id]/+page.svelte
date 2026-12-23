@@ -141,9 +141,19 @@
 						href={resolve(`/dossiers/${f.id}/${d.id}`)}
 						use:longpress={() => (docMenu = d)}
 					>
-						<span class="doc-tile" style:background={DOC_TYPES[d.type].color}
-							><Icon name={DOC_TYPES[d.type].icon} /></span
-						>
+						{#if d.thumb}
+							<span class="doc-tile photo"
+								><img src={d.thumb} alt="" loading="lazy" /><i
+									class="type-badge"
+									style:background={DOC_TYPES[d.type].color}
+									><Icon name={DOC_TYPES[d.type].icon} /></i
+								></span
+							>
+						{:else}
+							<span class="doc-tile" style:background={DOC_TYPES[d.type].color}
+								><Icon name={DOC_TYPES[d.type].icon} /></span
+							>
+						{/if}
 						<b>{d.title}</b>
 						<small>{ago(d.updatedAt)}</small>
 					</a>
@@ -158,7 +168,17 @@
 							href={resolve(`/dossiers/${f.id}/${d.id}`)}
 							use:longpress={() => (docMenu = d)}
 						>
-							<DocIcon type={d.type} size={40} />
+							{#if d.thumb}
+								<span class="doc-thumb"
+									><img src={d.thumb} alt="" loading="lazy" /><i
+										class="type-badge"
+										style:background={DOC_TYPES[d.type].color}
+										><Icon name={DOC_TYPES[d.type].icon} /></i
+									></span
+								>
+							{:else}
+								<DocIcon type={d.type} size={40} />
+							{/if}
 							<span class="fr-text"
 								><b>{d.title}</b><small>{sub(d)} · {ago(d.updatedAt)}</small></span
 							>

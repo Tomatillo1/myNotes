@@ -12,6 +12,6 @@ export const POST: RequestHandler = async ({ params, request, locals }) => {
 	return run(() =>
 		d.type === 'TEXTE'
 			? createText(userId, params.id, { title: d.title, html: d.html })
-			: createImage(userId, params.id, d.imageId, d.title)
+			: createImage(userId, params.id, d.imageId, d.title, d.caption)
 	);
 };

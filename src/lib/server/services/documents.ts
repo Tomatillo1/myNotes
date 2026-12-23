@@ -23,6 +23,7 @@ type Row = {
 	title: string;
 	plain: string;
 	caption: string;
+	imageId: string | null;
 	updatedAt: Date;
 };
 const rowSelect = {
@@ -31,6 +32,7 @@ const rowSelect = {
 	title: true,
 	plain: true,
 	caption: true,
+	imageId: true,
 	updatedAt: true
 } as const;
 
@@ -39,6 +41,7 @@ const summary = (d: Row): DocSummary => ({
 	type: d.type,
 	title: d.title,
 	excerpt: (d.type === 'IMAGE' ? d.caption : d.plain).slice(0, EXCERPT),
+	thumb: d.imageId ? `${imageUrl(d.imageId)}?mini` : null,
 	updatedAt: d.updatedAt.toISOString()
 });
 
@@ -68,7 +71,7 @@ export async function listDocuments(userId: string, folderId: string, sort: DocS
 export async function getDocument(userId: string, id: string): Promise<DocDetail | null> {
 	const d = await prisma.document.findFirst({
 		where: { id, userId, deletedAt: null },
-		select: { ...rowSelect, folderId: true, content: true, imageId: true }
+		select: { ...rowSelect, folderId: true, content: true }
 	});
 	if (!d) return null;
 	return {
@@ -111,13 +114,21 @@ export async function createImage(
 	userId: string,
 	folderId: string,
 	imageId: string,
-	title?: string
+	title?: string,
+	caption?: string
 ) {
 	await ownFolder(userId, folderId);
 	await checkRoom(folderId);
 	const img = await ownImage(userId, imageId, 'DOCUMENT');
 	const doc = await prisma.document.create({
-		data: { userId, folderId, type: 'IMAGE', title: title?.trim() || 'Sans titre', imageId: img },
+		data: {
+			userId,
+			folderId,
+			type: 'IMAGE',
+			title: title?.trim() || 'Sans titre',
+			caption: caption?.trim() ?? '',
+			imageId: img
+		},
 		select: rowSelect
 	});
 	return summary(doc);

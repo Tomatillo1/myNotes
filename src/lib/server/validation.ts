@@ -131,6 +131,7 @@ export const newDocSchema = z.discriminatedUnion('type', [
 		html: z.string().max(300_000).optional()
 	}),
 	z.object({ type: z.literal('ARBRE'), title: docTitle.optional() }),
+	z.object({ type: z.literal('RELATIONS'), title: docTitle.optional() }),
 	z.object({
 		type: z.literal('IMAGE'),
 		imageId: cuidSchema,
@@ -179,3 +180,50 @@ export const familySchema = z.object({
 	color
 });
 export const familyPatchSchema = familySchema.partial();
+
+// ---- Document Relations
+const coord = z.number().finite().min(-1e6).max(1e6);
+export const relNodeSchema = z.object({
+	name: z.string().trim().min(1, 'Donne un nom').max(120, '120 caractères maximum'),
+	description: short(5000).optional(),
+	color: color.optional(),
+	imageId: cuidSchema.nullable().optional(),
+	x: coord.optional(),
+	y: coord.optional()
+});
+export const relNodePatchSchema = relNodeSchema.partial();
+export const addRelNodeSchema = z.object({
+	node: relNodeSchema,
+	link: z
+		.object({
+			other: cuidSchema,
+			typeId: cuidSchema,
+			note: short(300).optional(),
+			out: z.boolean().optional()
+		})
+		.optional()
+});
+export const relMovesSchema = z.object({
+	moves: z
+		.array(z.object({ id: cuidSchema, x: coord, y: coord }))
+		.min(1)
+		.max(500)
+});
+export const relTypeSchema = z.object({
+	name: z.string().trim().min(1, 'Donne un nom au type').max(40, '40 caractères maximum'),
+	color,
+	style: z.enum(['PLEIN', 'TIRETS', 'POINTILLES', 'DOUBLE']),
+	arrow: z.enum(['AUCUNE', 'UN_SENS', 'DEUX_SENS'])
+});
+export const relTypePatchSchema = relTypeSchema.partial();
+export const relLinkSchema = z.object({
+	from: cuidSchema,
+	to: cuidSchema,
+	typeId: cuidSchema,
+	note: short(300).optional()
+});
+export const relLinkPatchSchema = z.object({
+	typeId: cuidSchema.optional(),
+	note: short(300).optional(),
+	swap: z.boolean().optional()
+});

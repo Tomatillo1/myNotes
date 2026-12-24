@@ -68,10 +68,10 @@
 		}
 	}
 
-	async function newTree() {
+	async function newTree(type: 'ARBRE' | 'RELATIONS' = 'ARBRE') {
 		busy = 'Création…';
 		try {
-			const d = await createTreeDoc(folderId);
+			const d = await createTreeDoc(folderId, type);
 			busy = null;
 			mode = null;
 			onclose();
@@ -86,6 +86,7 @@
 	function choose(t: DocType) {
 		if (t === 'TEXTE') newText();
 		else if (t === 'ARBRE') newTree();
+		else if (t === 'RELATIONS') newTree('RELATIONS');
 		else if (t === 'IMAGE') mode = 'image';
 	}
 

@@ -192,6 +192,8 @@ model Document {
   folder   Folder   @relation(fields: [folderId], references: [id], onDelete: Cascade)
   people   Person[]
   families Family[]
+  relNodes RelNode[]
+  relTypes RelType[]
 
   @@index([folderId, deletedAt])
   @@index([userId])
@@ -268,4 +270,75 @@ model Spouse {
 
   @@id([aId, bId])
   @@index([bId])
+}
+
+/// Trait d'un type de lien (document Relations)
+enum LinkStyle {
+  PLEIN
+  TIRETS
+  POINTILLES
+  DOUBLE
+}
+
+/// Sens d'un type de lien : simple trait, flèche dans un sens, flèche dans les deux sens
+enum LinkArrow {
+  AUCUNE
+  UN_SENS
+  DEUX_SENS
+}
+
+/// Bulle d'un document Relations : personne, groupe ou institution
+model RelNode {
+  id          String   @id @default(cuid())
+  documentId  String
+  name        String
+  description String   @default("")
+  color       String   @default("ardoise")
+  /// Portrait (table Image, type PERSON)
+  imageId     String?
+  /// Position sur le dessin (placée automatiquement, puis déplacée au doigt)
+  x           Float    @default(0)
+  y           Float    @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  document Document  @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  linksOut RelLink[] @relation("from")
+  linksIn  RelLink[] @relation("to")
+
+  @@index([documentId])
+}
+
+/// Type de lien créé par l'utilisateur (aucun au départ) : couleur + trait + sens, dans la légende
+model RelType {
+  id         String    @id @default(cuid())
+  documentId String
+  name       String
+  color      String    @default("bleu")
+  style      LinkStyle @default(PLEIN)
+  arrow      LinkArrow @default(AUCUNE)
+  createdAt  DateTime  @default(now())
+
+  document Document  @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  links    RelLink[]
+
+  @@index([documentId])
+}
+
+/// Lien entre deux bulles (sens : from → to), avec une note courte facultative
+model RelLink {
+  id        String   @id @default(cuid())
+  fromId    String
+  toId      String
+  typeId    String
+  note      String   @default("")
+  createdAt DateTime @default(now())
+
+  from RelNode @relation("from", fields: [fromId], references: [id], onDelete: Cascade)
+  to   RelNode @relation("to", fields: [toId], references: [id], onDelete: Cascade)
+  type RelType @relation(fields: [typeId], references: [id], onDelete: Cascade)
+
+  @@unique([fromId, toId, typeId])
+  @@index([toId])
+  @@index([typeId])
 }

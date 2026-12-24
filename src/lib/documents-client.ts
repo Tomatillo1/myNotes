@@ -17,8 +17,8 @@ async function send<T = unknown>(url: string, method: string, body?: unknown): P
 
 export const createTextDoc = (folderId: string) =>
 	send<DocSummary>(`/dossiers/${folderId}/documents`, 'POST', { type: 'TEXTE' });
-export const createTreeDoc = (folderId: string) =>
-	send<DocSummary>(`/dossiers/${folderId}/documents`, 'POST', { type: 'ARBRE' });
+export const createTreeDoc = (folderId: string, type: 'ARBRE' | 'RELATIONS' = 'ARBRE') =>
+	send<DocSummary>(`/dossiers/${folderId}/documents`, 'POST', { type });
 export const createImageDoc = (
 	folderId: string,
 	imageId: string,

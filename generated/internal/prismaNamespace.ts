@@ -396,7 +396,10 @@ export const ModelName = {
   Family: 'Family',
   Person: 'Person',
   ParentLink: 'ParentLink',
-  Spouse: 'Spouse'
+  Spouse: 'Spouse',
+  RelNode: 'RelNode',
+  RelType: 'RelType',
+  RelLink: 'RelLink'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -412,7 +415,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "passwordResetToken" | "rateLimit" | "image" | "folder" | "tag" | "folderTag" | "document" | "family" | "person" | "parentLink" | "spouse"
+    modelProps: "user" | "session" | "passwordResetToken" | "rateLimit" | "image" | "folder" | "tag" | "folderTag" | "document" | "family" | "person" | "parentLink" | "spouse" | "relNode" | "relType" | "relLink"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1378,6 +1381,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    RelNode: {
+      payload: Prisma.$RelNodePayload<ExtArgs>
+      fields: Prisma.RelNodeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RelNodeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelNodePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RelNodeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelNodePayload>
+        }
+        findFirst: {
+          args: Prisma.RelNodeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelNodePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RelNodeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelNodePayload>
+        }
+        findMany: {
+          args: Prisma.RelNodeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelNodePayload>[]
+        }
+        create: {
+          args: Prisma.RelNodeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelNodePayload>
+        }
+        createMany: {
+          args: Prisma.RelNodeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RelNodeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelNodePayload>[]
+        }
+        delete: {
+          args: Prisma.RelNodeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelNodePayload>
+        }
+        update: {
+          args: Prisma.RelNodeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelNodePayload>
+        }
+        deleteMany: {
+          args: Prisma.RelNodeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RelNodeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RelNodeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelNodePayload>[]
+        }
+        upsert: {
+          args: Prisma.RelNodeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelNodePayload>
+        }
+        aggregate: {
+          args: Prisma.RelNodeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRelNode>
+        }
+        groupBy: {
+          args: Prisma.RelNodeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RelNodeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RelNodeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RelNodeCountAggregateOutputType> | number
+        }
+      }
+    }
+    RelType: {
+      payload: Prisma.$RelTypePayload<ExtArgs>
+      fields: Prisma.RelTypeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RelTypeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelTypePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RelTypeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelTypePayload>
+        }
+        findFirst: {
+          args: Prisma.RelTypeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelTypePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RelTypeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelTypePayload>
+        }
+        findMany: {
+          args: Prisma.RelTypeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelTypePayload>[]
+        }
+        create: {
+          args: Prisma.RelTypeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelTypePayload>
+        }
+        createMany: {
+          args: Prisma.RelTypeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RelTypeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelTypePayload>[]
+        }
+        delete: {
+          args: Prisma.RelTypeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelTypePayload>
+        }
+        update: {
+          args: Prisma.RelTypeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelTypePayload>
+        }
+        deleteMany: {
+          args: Prisma.RelTypeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RelTypeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RelTypeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelTypePayload>[]
+        }
+        upsert: {
+          args: Prisma.RelTypeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelTypePayload>
+        }
+        aggregate: {
+          args: Prisma.RelTypeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRelType>
+        }
+        groupBy: {
+          args: Prisma.RelTypeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RelTypeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RelTypeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RelTypeCountAggregateOutputType> | number
+        }
+      }
+    }
+    RelLink: {
+      payload: Prisma.$RelLinkPayload<ExtArgs>
+      fields: Prisma.RelLinkFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RelLinkFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelLinkPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RelLinkFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelLinkPayload>
+        }
+        findFirst: {
+          args: Prisma.RelLinkFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelLinkPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RelLinkFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelLinkPayload>
+        }
+        findMany: {
+          args: Prisma.RelLinkFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelLinkPayload>[]
+        }
+        create: {
+          args: Prisma.RelLinkCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelLinkPayload>
+        }
+        createMany: {
+          args: Prisma.RelLinkCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RelLinkCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelLinkPayload>[]
+        }
+        delete: {
+          args: Prisma.RelLinkDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelLinkPayload>
+        }
+        update: {
+          args: Prisma.RelLinkUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelLinkPayload>
+        }
+        deleteMany: {
+          args: Prisma.RelLinkDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RelLinkUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RelLinkUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelLinkPayload>[]
+        }
+        upsert: {
+          args: Prisma.RelLinkUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RelLinkPayload>
+        }
+        aggregate: {
+          args: Prisma.RelLinkAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRelLink>
+        }
+        groupBy: {
+          args: Prisma.RelLinkGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RelLinkGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RelLinkCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RelLinkCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1578,6 +1803,47 @@ export const SpouseScalarFieldEnum = {
 export type SpouseScalarFieldEnum = (typeof SpouseScalarFieldEnum)[keyof typeof SpouseScalarFieldEnum]
 
 
+export const RelNodeScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  name: 'name',
+  description: 'description',
+  color: 'color',
+  imageId: 'imageId',
+  x: 'x',
+  y: 'y',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RelNodeScalarFieldEnum = (typeof RelNodeScalarFieldEnum)[keyof typeof RelNodeScalarFieldEnum]
+
+
+export const RelTypeScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  name: 'name',
+  color: 'color',
+  style: 'style',
+  arrow: 'arrow',
+  createdAt: 'createdAt'
+} as const
+
+export type RelTypeScalarFieldEnum = (typeof RelTypeScalarFieldEnum)[keyof typeof RelTypeScalarFieldEnum]
+
+
+export const RelLinkScalarFieldEnum = {
+  id: 'id',
+  fromId: 'fromId',
+  toId: 'toId',
+  typeId: 'typeId',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type RelLinkScalarFieldEnum = (typeof RelLinkScalarFieldEnum)[keyof typeof RelLinkScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1733,6 +1999,34 @@ export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, '
 export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
 
+
+/**
+ * Reference to a field of type 'LinkStyle'
+ */
+export type EnumLinkStyleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LinkStyle'>
+    
+
+
+/**
+ * Reference to a field of type 'LinkStyle[]'
+ */
+export type ListEnumLinkStyleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LinkStyle[]'>
+    
+
+
+/**
+ * Reference to a field of type 'LinkArrow'
+ */
+export type EnumLinkArrowFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LinkArrow'>
+    
+
+
+/**
+ * Reference to a field of type 'LinkArrow[]'
+ */
+export type ListEnumLinkArrowFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LinkArrow[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -1841,6 +2135,9 @@ export type GlobalOmitConfig = {
   person?: Prisma.PersonOmit
   parentLink?: Prisma.ParentLinkOmit
   spouse?: Prisma.SpouseOmit
+  relNode?: Prisma.RelNodeOmit
+  relType?: Prisma.RelTypeOmit
+  relLink?: Prisma.RelLinkOmit
 }
 
 /* Types for Logging */

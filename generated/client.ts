@@ -104,3 +104,18 @@ export type ParentLink = Prisma.ParentLinkModel
  * Couple (aId < bId) ; `createdAt` donne l'ordre des mariages
  */
 export type Spouse = Prisma.SpouseModel
+/**
+ * Model RelNode
+ * Bulle d'un document Relations : personne, groupe ou institution
+ */
+export type RelNode = Prisma.RelNodeModel
+/**
+ * Model RelType
+ * Type de lien créé par l'utilisateur (aucun au départ) : couleur + trait + sens, dans la légende
+ */
+export type RelType = Prisma.RelTypeModel
+/**
+ * Model RelLink
+ * Lien entre deux bulles (sens : from → to), avec une note courte facultative
+ */
+export type RelLink = Prisma.RelLinkModel

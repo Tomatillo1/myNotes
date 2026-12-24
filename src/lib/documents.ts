@@ -24,8 +24,7 @@ export const DOC_TYPES = {
 		label: 'Relations',
 		icon: 'doc-relations',
 		color: '#7e68b0',
-		hint: 'Alliés, ennemis, amours…',
-		step: 4
+		hint: 'Alliés, ennemis, amours…'
 	},
 	CARTE: {
 		label: 'Carte',

@@ -63,7 +63,10 @@ export const ModelName = {
   Family: 'Family',
   Person: 'Person',
   ParentLink: 'ParentLink',
-  Spouse: 'Spouse'
+  Spouse: 'Spouse',
+  RelNode: 'RelNode',
+  RelType: 'RelType',
+  RelLink: 'RelLink'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -241,6 +244,47 @@ export const SpouseScalarFieldEnum = {
 } as const
 
 export type SpouseScalarFieldEnum = (typeof SpouseScalarFieldEnum)[keyof typeof SpouseScalarFieldEnum]
+
+
+export const RelNodeScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  name: 'name',
+  description: 'description',
+  color: 'color',
+  imageId: 'imageId',
+  x: 'x',
+  y: 'y',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RelNodeScalarFieldEnum = (typeof RelNodeScalarFieldEnum)[keyof typeof RelNodeScalarFieldEnum]
+
+
+export const RelTypeScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  name: 'name',
+  color: 'color',
+  style: 'style',
+  arrow: 'arrow',
+  createdAt: 'createdAt'
+} as const
+
+export type RelTypeScalarFieldEnum = (typeof RelTypeScalarFieldEnum)[keyof typeof RelTypeScalarFieldEnum]
+
+
+export const RelLinkScalarFieldEnum = {
+  id: 'id',
+  fromId: 'fromId',
+  toId: 'toId',
+  typeId: 'typeId',
+  note: 'note',
+  createdAt: 'createdAt'
+} as const
+
+export type RelLinkScalarFieldEnum = (typeof RelLinkScalarFieldEnum)[keyof typeof RelLinkScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -43,3 +43,22 @@ export const Gender = {
 } as const
 
 export type Gender = (typeof Gender)[keyof typeof Gender]
+
+
+export const LinkStyle = {
+  PLEIN: 'PLEIN',
+  TIRETS: 'TIRETS',
+  POINTILLES: 'POINTILLES',
+  DOUBLE: 'DOUBLE'
+} as const
+
+export type LinkStyle = (typeof LinkStyle)[keyof typeof LinkStyle]
+
+
+export const LinkArrow = {
+  AUCUNE: 'AUCUNE',
+  UN_SENS: 'UN_SENS',
+  DEUX_SENS: 'DEUX_SENS'
+} as const
+
+export type LinkArrow = (typeof LinkArrow)[keyof typeof LinkArrow]

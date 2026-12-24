@@ -1,6 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
 import { getDocument } from '$lib/server/services/documents';
 import { folderNames } from '$lib/server/services/folders';
+import { getGraph } from '$lib/server/services/relations';
 import { getTree } from '$lib/server/services/tree';
 import { cuidSchema } from '$lib/server/validation';
 import type { PageServerLoad } from './$types';
@@ -15,5 +16,6 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	if (doc.folderId !== params.id) redirect(303, `/dossiers/${doc.folderId}/${doc.id}`);
 	const folder = folders.find((f) => f.id === doc.folderId)!;
 	const tree = doc.type === 'ARBRE' ? await getTree(doc.id) : null;
-	return { doc, folder, folders, tree };
+	const graph = doc.type === 'RELATIONS' ? await getGraph(doc.id) : null;
+	return { doc, folder, folders, tree, graph };
 };

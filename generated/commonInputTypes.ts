@@ -264,6 +264,67 @@ export type EnumGenderWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumGenderFilter<$PrismaModel>
 }
 
+export type FloatFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel>
+  notIn?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel>
+  lt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedFloatFilter<$PrismaModel> | number
+}
+
+export type FloatWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel>
+  notIn?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel>
+  lt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedFloatWithAggregatesFilter<$PrismaModel> | number
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _avg?: Prisma.NestedFloatFilter<$PrismaModel>
+  _sum?: Prisma.NestedFloatFilter<$PrismaModel>
+  _min?: Prisma.NestedFloatFilter<$PrismaModel>
+  _max?: Prisma.NestedFloatFilter<$PrismaModel>
+}
+
+export type EnumLinkStyleFilter<$PrismaModel = never> = {
+  equals?: $Enums.LinkStyle | Prisma.EnumLinkStyleFieldRefInput<$PrismaModel>
+  in?: $Enums.LinkStyle[] | Prisma.ListEnumLinkStyleFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LinkStyle[] | Prisma.ListEnumLinkStyleFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLinkStyleFilter<$PrismaModel> | $Enums.LinkStyle
+}
+
+export type EnumLinkArrowFilter<$PrismaModel = never> = {
+  equals?: $Enums.LinkArrow | Prisma.EnumLinkArrowFieldRefInput<$PrismaModel>
+  in?: $Enums.LinkArrow[] | Prisma.ListEnumLinkArrowFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LinkArrow[] | Prisma.ListEnumLinkArrowFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLinkArrowFilter<$PrismaModel> | $Enums.LinkArrow
+}
+
+export type EnumLinkStyleWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LinkStyle | Prisma.EnumLinkStyleFieldRefInput<$PrismaModel>
+  in?: $Enums.LinkStyle[] | Prisma.ListEnumLinkStyleFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LinkStyle[] | Prisma.ListEnumLinkStyleFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLinkStyleWithAggregatesFilter<$PrismaModel> | $Enums.LinkStyle
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLinkStyleFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLinkStyleFilter<$PrismaModel>
+}
+
+export type EnumLinkArrowWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LinkArrow | Prisma.EnumLinkArrowFieldRefInput<$PrismaModel>
+  in?: $Enums.LinkArrow[] | Prisma.ListEnumLinkArrowFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LinkArrow[] | Prisma.ListEnumLinkArrowFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLinkArrowWithAggregatesFilter<$PrismaModel> | $Enums.LinkArrow
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLinkArrowFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLinkArrowFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -525,6 +586,56 @@ export type NestedEnumGenderWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumGenderFilter<$PrismaModel>
   _max?: Prisma.NestedEnumGenderFilter<$PrismaModel>
+}
+
+export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel>
+  notIn?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel>
+  lt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedFloatWithAggregatesFilter<$PrismaModel> | number
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _avg?: Prisma.NestedFloatFilter<$PrismaModel>
+  _sum?: Prisma.NestedFloatFilter<$PrismaModel>
+  _min?: Prisma.NestedFloatFilter<$PrismaModel>
+  _max?: Prisma.NestedFloatFilter<$PrismaModel>
+}
+
+export type NestedEnumLinkStyleFilter<$PrismaModel = never> = {
+  equals?: $Enums.LinkStyle | Prisma.EnumLinkStyleFieldRefInput<$PrismaModel>
+  in?: $Enums.LinkStyle[] | Prisma.ListEnumLinkStyleFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LinkStyle[] | Prisma.ListEnumLinkStyleFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLinkStyleFilter<$PrismaModel> | $Enums.LinkStyle
+}
+
+export type NestedEnumLinkArrowFilter<$PrismaModel = never> = {
+  equals?: $Enums.LinkArrow | Prisma.EnumLinkArrowFieldRefInput<$PrismaModel>
+  in?: $Enums.LinkArrow[] | Prisma.ListEnumLinkArrowFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LinkArrow[] | Prisma.ListEnumLinkArrowFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLinkArrowFilter<$PrismaModel> | $Enums.LinkArrow
+}
+
+export type NestedEnumLinkStyleWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LinkStyle | Prisma.EnumLinkStyleFieldRefInput<$PrismaModel>
+  in?: $Enums.LinkStyle[] | Prisma.ListEnumLinkStyleFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LinkStyle[] | Prisma.ListEnumLinkStyleFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLinkStyleWithAggregatesFilter<$PrismaModel> | $Enums.LinkStyle
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLinkStyleFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLinkStyleFilter<$PrismaModel>
+}
+
+export type NestedEnumLinkArrowWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LinkArrow | Prisma.EnumLinkArrowFieldRefInput<$PrismaModel>
+  in?: $Enums.LinkArrow[] | Prisma.ListEnumLinkArrowFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LinkArrow[] | Prisma.ListEnumLinkArrowFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLinkArrowWithAggregatesFilter<$PrismaModel> | $Enums.LinkArrow
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLinkArrowFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLinkArrowFilter<$PrismaModel>
 }
 
 

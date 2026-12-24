@@ -44,7 +44,7 @@
 			<span class="tc-av">${av}</span>
 			<b class="tc-name">${esc(p.name)}</b>
 			${sub ? `<small class="tc-sub">${esc(sub)}</small>` : ''}
-			${isMain ? '<span class="tc-plus" role="button" aria-label="Ajouter un proche">+</span>' : ''}
+			${isMain ? '<span class="tc-plus" role="button" aria-label="Ajouter un proche"></span>' : ''}
 		</div>`;
 	}
 

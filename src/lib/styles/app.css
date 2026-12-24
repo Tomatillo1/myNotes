@@ -4097,15 +4097,25 @@
 		right: -14px;
 		width: 34px;
 		height: 34px;
-		display: grid;
-		place-items: center;
 		border-radius: 50%;
 		background: var(--text);
-		color: var(--bg);
-		font-size: 24px;
-		font-weight: 400;
-		line-height: 1;
 		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+	}
+	/* Croix dessinée en CSS : un « + » en texte n'est jamais centré pile (ligne de base de la police) */
+	.tc-plus::before,
+	.tc-plus::after {
+		content: '';
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: 14px;
+		height: 2.5px;
+		border-radius: 2px;
+		background: var(--bg);
+		transform: translate(-50%, -50%);
+	}
+	.tc-plus::after {
+		transform: translate(-50%, -50%) rotate(90deg);
 	}
 	.tree-tools {
 		position: absolute;

@@ -47,6 +47,12 @@
 		<p class="trash-note">
 			Ce que tu supprimes reste ici {TRASH_DAYS} jours, puis s’efface pour de bon.
 		</p>
+		<div class="list-bar">
+			<span>{plural(data.items.length, 'élément')}</span>
+			<button type="button" class="trash-empty" onclick={() => (emptying = true)}
+				>Vider la corbeille</button
+			>
+		</div>
 		<div class="doc-rows">
 			{#each data.items as x (x.id)}
 				<div class="doc-row trash-row">
@@ -81,9 +87,6 @@
 				</div>
 			{/each}
 		</div>
-		<button type="button" class="danger-link" onclick={() => (emptying = true)}
-			>Vider la corbeille</button
-		>
 	{:else}
 		<p class="sp-empty">
 			La corbeille est vide. Ce que tu supprimes reste ici {TRASH_DAYS} jours.

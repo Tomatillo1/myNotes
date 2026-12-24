@@ -1,7 +1,8 @@
 /**
  * API v1 (/api/v1/…), ouverte par une clé API. Même services et mêmes contrôles que l'appli.
  * Ce qui n'est pas dans la table n'existe pas : ni email, ni mot de passe, ni compte, ni clés,
- * et AUCUNE suppression définitive (dossiers et documents : corbeille ; le reste : dans l'appli).
+ * ni corbeille à vider. Dossiers et documents supprimés vont à la corbeille ; une personne, une
+ * relation, une bulle ou une épingle s'efface pour de bon, comme dans l'appli.
  */
 import type { z } from 'zod';
 import { DomainError } from '$lib/server/errors';
@@ -130,6 +131,12 @@ export const ROUTES: Record<string, Handler> = {
 		const d = await read(c, v.linkSchema);
 		return tree.addLink(c.user.id, c.id, d.kind, d.of, d.other);
 	},
+	'DELETE documents/:id/arbre/liens': async (c) => {
+		const d = await read(c, v.linkSchema);
+		return tree.removeLink(c.user.id, c.id, d.kind, d.of, d.other);
+	},
+	'DELETE documents/:id/arbre/personnes/:sub': (c) => tree.deletePerson(c.user.id, c.id, c.sub),
+	'DELETE documents/:id/arbre/familles/:sub': (c) => tree.deleteFamily(c.user.id, c.id, c.sub),
 	'POST documents/:id/arbre/familles': async (c) =>
 		tree.createFamily(c.user.id, c.id, await read(c, v.familySchema)),
 	'PATCH documents/:id/arbre/familles/:sub': async (c) =>
@@ -147,6 +154,9 @@ export const ROUTES: Record<string, Handler> = {
 		rel.addLink(c.user.id, c.id, await read(c, v.relLinkSchema)),
 	'PATCH documents/:id/relations/liens/:sub': async (c) =>
 		rel.updateLink(c.user.id, c.id, c.sub, await read(c, v.relLinkPatchSchema)),
+	'DELETE documents/:id/relations/bulles/:sub': (c) => rel.deleteNode(c.user.id, c.id, c.sub),
+	'DELETE documents/:id/relations/types/:sub': (c) => rel.deleteType(c.user.id, c.id, c.sub),
+	'DELETE documents/:id/relations/liens/:sub': (c) => rel.deleteLink(c.user.id, c.id, c.sub),
 	'PUT documents/:id/relations/positions': async (c) =>
 		rel.movNodes(c.user.id, c.id, (await read(c, v.relMovesSchema)).moves),
 
@@ -154,6 +164,8 @@ export const ROUTES: Record<string, Handler> = {
 		map.addPin(c.user.id, c.id, await read(c, v.pinSchema)),
 	'PATCH documents/:id/carte/epingles/:sub': async (c) =>
 		map.updatePin(c.user.id, c.id, c.sub, await read(c, v.pinPatchSchema)),
+
+	'DELETE documents/:id/carte/epingles/:sub': (c) => map.deletePin(c.user.id, c.id, c.sub),
 
 	'POST images': image,
 	'GET images/:id': async (c) => {

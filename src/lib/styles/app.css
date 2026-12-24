@@ -274,6 +274,14 @@
 		color: var(--text);
 		padding-top: env(safe-area-inset-top);
 	}
+	/* Partout : la page elle-même ne défile jamais, seulement la zone de contenu. Sur iPhone,
+	   100vh peut dépasser la hauteur visible (100dvh) : tout glissait même sans rien à voir. */
+	html,
+	body {
+		height: 100dvh;
+		min-height: 0;
+		overflow: hidden;
+	}
 	/* Android (et tout sauf iPhone / iPad) : l'app est clouée à l'écran, seule la zone de contenu
 	   défile. Sur Android, 100vh = hauteur sans la barre d'adresse : la page entière dépassait
 	   et la barre d'onglets glissait sous l'écran. L'iPhone garde la version d'origine (le
@@ -5295,29 +5303,48 @@
 
 @layer components {
 	/* ---- Corbeille */
-	.trash-link {
+	/* Accueil : icône fixe à droite des tags, qui défilent à côté */
+	.tag-bar {
 		display: flex;
 		align-items: center;
-		justify-content: center;
-		gap: 8px;
-		width: max-content;
-		margin: 24px auto 0;
-		padding: 12px 16px;
+		margin-top: 14px;
+	}
+	.tag-bar.end {
+		justify-content: flex-end;
+	}
+	.tag-bar .chip-row {
+		flex: 1;
+		min-width: 0;
+		margin: 0 0 0 -16px;
+		padding: 0 8px 0 16px;
+	}
+	.trash-btn {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		/* L'icône s'aligne sur celle du bouton « Lignes » juste en dessous */
+		margin: -4px -3px -4px 4px;
 		color: var(--text-muted);
-		font-size: 15px;
-		text-decoration: none;
 	}
-	.trash-link .ico {
-		width: 19px;
-		height: 19px;
+	.trash-btn .ico {
+		width: 21px;
+		height: 21px;
 	}
-	.trash-link span {
-		min-width: 22px;
-		padding: 1px 7px;
-		border-radius: 11px;
-		background: var(--night-soft);
-		font-size: 13px;
-		text-align: center;
+	.trash-page .list-bar {
+		margin: 12px 0 2px;
+	}
+	.trash-empty {
+		margin: -8px;
+		padding: 8px;
+		border: 0;
+		background: none;
+		color: var(--danger);
+		font: inherit;
+		font-size: 14px;
+		font-weight: 600;
+		cursor: pointer;
 	}
 	.trash-note {
 		margin: 4px 0 8px;

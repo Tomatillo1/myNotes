@@ -57,6 +57,15 @@
 
 <svelte:head><title>Mes notes · myNotes</title></svelte:head>
 
+{#snippet trashBtn()}
+	<a
+		class="trash-btn"
+		href={resolve('/corbeille')}
+		aria-label={data.trash ? `Corbeille (${plural(data.trash, 'élément')})` : 'Corbeille'}
+		><Icon name="trash" /></a
+	>
+{/snippet}
+
 <main class="content home">
 	<header class="home-head">
 		<h1 class="display">Mes notes</h1>
@@ -66,6 +75,7 @@
 	</header>
 
 	{#if data.total === 0}
+		{#if data.trash}<div class="tag-bar end">{@render trashBtn()}</div>{/if}
 		<!-- Accueil vide : c'est lui qui guide, pas de tutoriel -->
 		<section class="home-empty">
 			<div class="empty-art" aria-hidden="true">
@@ -82,34 +92,37 @@
 			<Icon name="search" />Rechercher dans mes notes
 		</a>
 
-		<div class="chip-row" role="group" aria-label="Filtrer par tags">
-			{#if data.tags.length}
-				<button
-					type="button"
-					class="chip"
-					class:on={data.selected.length === 0}
-					aria-pressed={data.selected.length === 0}
-					onclick={() => go([], data.sort)}>Tous</button
-				>
-				{#each data.tags as t (t.id)}
-					{@const on = data.selected.includes(t.id)}
+		<div class="tag-bar">
+			<div class="chip-row" role="group" aria-label="Filtrer par tags">
+				{#if data.tags.length}
 					<button
 						type="button"
 						class="chip"
-						class:on
-						aria-pressed={on}
-						onclick={() => toggleTag(t.id)}
-						><i style:background={colorHex(t.color)}></i>{t.name}</button
+						class:on={data.selected.length === 0}
+						aria-pressed={data.selected.length === 0}
+						onclick={() => go([], data.sort)}>Tous</button
 					>
-				{/each}
-				<button type="button" class="chip dashed" onclick={() => (sheet = 'tags')}
-					><Icon name="plus" />Tag</button
-				>
-			{:else}
-				<button type="button" class="link-btn" onclick={() => (sheet = 'tags')}
-					><Icon name="plus" />Créer un tag</button
-				>
-			{/if}
+					{#each data.tags as t (t.id)}
+						{@const on = data.selected.includes(t.id)}
+						<button
+							type="button"
+							class="chip"
+							class:on
+							aria-pressed={on}
+							onclick={() => toggleTag(t.id)}
+							><i style:background={colorHex(t.color)}></i>{t.name}</button
+						>
+					{/each}
+					<button type="button" class="chip dashed" onclick={() => (sheet = 'tags')}
+						><Icon name="plus" />Tag</button
+					>
+				{:else}
+					<button type="button" class="link-btn" onclick={() => (sheet = 'tags')}
+						><Icon name="plus" />Créer un tag</button
+					>
+				{/if}
+			</div>
+			{@render trashBtn()}
 		</div>
 
 		<div class="list-bar">
@@ -169,12 +182,6 @@
 				{/each}
 			</div>
 		{/if}
-	{/if}
-
-	{#if data.total > 0 || data.trash > 0}
-		<a class="trash-link" href={resolve('/corbeille')}
-			><Icon name="trash" />Corbeille{#if data.trash}<span>{data.trash}</span>{/if}</a
-		>
 	{/if}
 </main>
 

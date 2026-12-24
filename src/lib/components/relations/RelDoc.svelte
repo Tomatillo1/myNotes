@@ -14,15 +14,16 @@
 	import TypesSheet from './TypesSheet.svelte';
 
 	/** Document Relations : dessin, légende des types, fiches et formulaires. */
-	type Props = { docId: string; initial: Graph; typesOpen: boolean };
-	let { docId, initial, typesOpen = $bindable(false) }: Props = $props();
+	type Props = { docId: string; initial: Graph; typesOpen: boolean; start?: string | null };
+	let { docId, initial, start = null, typesOpen = $bindable(false) }: Props = $props();
 
 	// Chargé une fois : ensuite c'est l'écran qui fait foi (chaque modification renvoie le dessin)
 	// svelte-ignore state_referenced_locally
 	let graph = $state<Graph>(initial);
 	// svelte-ignore state_referenced_locally
 	const api = relApi(docId);
-	let info = $state<string | null>(null);
+	// svelte-ignore state_referenced_locally
+	let info = $state<string | null>(initial.nodes.some((n) => n.id === start) ? start : null);
 	let nodeForm = $state<string | null>(null);
 	let linkForm = $state<LinkTarget | null>(null);
 	let typeForm = $state<string | null>(null);
@@ -79,6 +80,7 @@
 {#if graph.nodes.length}
 	<div class="tree-wrap rel-wrap">
 		<RelView
+			{start}
 			bind:this={view}
 			{graph}
 			selected={info}

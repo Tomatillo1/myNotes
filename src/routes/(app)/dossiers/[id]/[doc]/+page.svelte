@@ -8,6 +8,7 @@
 	import { portal } from '$lib/portal';
 	import { scanText, warmOcr, type Quad } from '$lib/ocr';
 	import CropSheet from '$lib/components/CropSheet.svelte';
+	import { toTerms } from '$lib/search';
 	import { showToast } from '$lib/toast.svelte';
 	import DocMenu from '$lib/components/DocMenu.svelte';
 	import Icon from '$lib/components/Icon.svelte';
@@ -39,6 +40,8 @@
 	let typesOpen = $state(false);
 	let pinsOpen = $state(false);
 	let editorApi: EditorApi | null = null;
+	/** Venu de la recherche : personne, bulle ou épingle à montrer (?voir=) */
+	const start = page.url.searchParams.get('voir');
 
 	onMount(() => {
 		save.start();
@@ -55,6 +58,9 @@
 		grow(titleEl);
 		grow(capEl);
 		if (page.url.searchParams.get('nouveau')) titleEl?.focus();
+		// Venu de la recherche : le texte s'ouvre sur le mot trouvé
+		const word = page.url.searchParams.get('mot');
+		if (word) requestAnimationFrame(() => editorApi?.find(toTerms(word)));
 		return () => save.destroy();
 	});
 	beforeNavigate(() => {
@@ -220,15 +226,16 @@
 	{:else if doc.type === 'ARBRE' && data.tree}
 		{@render docBar()}
 		{@render docTitle()}
-		<TreeDoc docId={doc.id} initial={data.tree} bind:familiesOpen />
+		<TreeDoc {start} docId={doc.id} initial={data.tree} bind:familiesOpen />
 	{:else if doc.type === 'RELATIONS' && data.graph}
 		{@render docBar()}
 		{@render docTitle()}
-		<RelDoc docId={doc.id} initial={data.graph} bind:typesOpen />
+		<RelDoc {start} docId={doc.id} initial={data.graph} bind:typesOpen />
 	{:else if doc.type === 'CARTE' && data.map}
 		{@render docBar()}
 		{@render docTitle()}
 		<MapDoc
+			{start}
 			docId={doc.id}
 			initial={data.map.pins}
 			tiles={data.map.tiles}

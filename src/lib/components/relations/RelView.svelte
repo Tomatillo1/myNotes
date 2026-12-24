@@ -11,10 +11,12 @@
 		graph: Graph;
 		/** Bulle dont la fiche est ouverte : entourée, ses liens en avant */
 		selected: string | null;
+		/** Bulle à montrer à l'ouverture (sinon tout le dessin) */
+		start?: string | null;
 		onopen: (id: string) => void;
 		onmoved: (moves: { id: string; x: number; y: number }[]) => void;
 	};
-	let { graph, selected, onopen, onmoved }: Props = $props();
+	let { graph, selected, start = null, onopen, onmoved }: Props = $props();
 
 	const R = 28;
 	let svg: SVGSVGElement | undefined = $state();
@@ -101,7 +103,8 @@
 					tf = { x: e.transform.x, y: e.transform.y, k: e.transform.k };
 				});
 			d3.select(svg).call(zoom).on('dblclick.zoom', null);
-			fit(0);
+			if (graph.nodes.some((n) => n.id === start)) center(start!, 0);
+			else fit(0);
 		})();
 		return () => {
 			dead = true;

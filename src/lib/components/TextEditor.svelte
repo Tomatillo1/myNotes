@@ -3,6 +3,8 @@
 		insertText: (text: string) => void;
 		setContent: (html: string) => void;
 		focus: () => void;
+		/** Montre le premier passage qui contient ces mots (surligné jusqu'au prochain toucher). */
+		find: (terms: string[]) => void;
 	};
 </script>
 
@@ -10,9 +12,10 @@
 	import { onMount, type Snippet } from 'svelte';
 	import { Editor } from '@tiptap/core';
 	import StarterKit from '@tiptap/starter-kit';
-	import Highlight from '@tiptap/extension-highlight';
+	import Marker from '@tiptap/extension-highlight';
 	import { Color, FontSize, TextStyle } from '@tiptap/extension-text-style';
 	import { Placeholder } from '@tiptap/extensions';
+	import { findTerms } from '$lib/search';
 	import { FONT_SIZES, HIGHLIGHTS, TEXT_COLORS } from '$lib/documents';
 	import Icon from './Icon.svelte';
 
@@ -64,7 +67,7 @@
 					horizontalRule: false,
 					link: false
 				}),
-				Highlight.configure({ multicolor: true }),
+				Marker.configure({ multicolor: true }),
 				TextStyle,
 				Color,
 				FontSize,
@@ -93,7 +96,8 @@
 				ed.chain().focus().insertContent(paras).run();
 			},
 			setContent: (html) => ed.commands.setContent(html, { emitUpdate: false }),
-			focus: () => ed.commands.focus('end')
+			focus: () => ed.commands.focus('end'),
+			find: (terms) => showWords(ed, terms)
 		});
 		return () => {
 			dead = true;
@@ -156,6 +160,37 @@
 		const top = headEl.getBoundingClientRect().bottom + 8;
 		if (c.bottom > bottom) sc.scrollTop += c.bottom - bottom;
 		else if (c.top < top) sc.scrollTop -= top - c.top;
+	}
+
+	/**
+	 * Venu de la recherche : fait défiler jusqu'aux mots et les colore sans toucher au texte
+	 * (CSS Custom Highlight ; sans lui, on défile seulement).
+	 */
+	function showWords(ed: Editor, terms: string[]) {
+		const ranges: Range[] = [];
+		ed.state.doc.descendants((node, pos) => {
+			if (!node.isTextblock) return true;
+			const text = node.textBetween(0, node.content.size, '', '\n');
+			for (const [a, b] of findTerms(text, terms)) {
+				if (ranges.length >= 200) break;
+				const from = ed.view.domAtPos(pos + 1 + a, 1);
+				const to = ed.view.domAtPos(pos + 1 + b, -1);
+				const r = document.createRange();
+				r.setStart(from.node, from.offset);
+				r.setEnd(to.node, to.offset);
+				ranges.push(r);
+			}
+			return false;
+		});
+		const sc = el?.closest<HTMLElement>('.content');
+		if (!ranges.length || !sc || !headEl) return;
+		const top = headEl.getBoundingClientRect().bottom;
+		sc.scrollTop += ranges[0].getBoundingClientRect().top - top - 90;
+		if (!('highlights' in CSS)) return;
+		CSS.highlights.set('trouve', new Highlight(...ranges));
+		const clear = () => CSS.highlights.delete('trouve');
+		el?.addEventListener('focusin', clear, { once: true });
+		ed.on('destroy', clear);
 	}
 
 	/** Glisser le doigt sur la barre du haut ne fait pas bouger la page. */

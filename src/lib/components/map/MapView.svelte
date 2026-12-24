@@ -14,6 +14,8 @@
 		pins: PinT[];
 		tiles: string;
 		selected: string | null;
+		/** Épingle à montrer à l'ouverture (sinon toutes) */
+		start?: string | null;
 		/** Épingle en cours de déplacement (glisser, ou toucher la carte) */
 		moving: string | null;
 		/** Lieu trouvé par la recherche, pas encore épinglé */
@@ -23,8 +25,18 @@
 		onbackground: () => void;
 		onmoved: (lat: number, lng: number) => void;
 	};
-	let { pins, tiles, selected, moving, preview, onopen, onlong, onbackground, onmoved }: Props =
-		$props();
+	let {
+		start = null,
+		pins,
+		tiles,
+		selected,
+		moving,
+		preview,
+		onopen,
+		onlong,
+		onbackground,
+		onmoved
+	}: Props = $props();
 
 	let el: HTMLDivElement;
 	let ready = $state(false);
@@ -84,7 +96,8 @@
 			ro = new ResizeObserver(() => map.invalidateSize());
 			ro.observe(el);
 			ready = true;
-			fit(false);
+			if (pins.some((p) => p.id === start)) focus(start!);
+			else fit(false);
 		})();
 		return () => {
 			dead = true;

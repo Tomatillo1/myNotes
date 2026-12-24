@@ -10,6 +10,7 @@
 		type ViewMode
 	} from '$lib/folders';
 	import { rememberView } from '$lib/folders-client';
+	import { holdKeyboard } from '$lib/keyboard';
 	import { longpress } from '$lib/longpress';
 	import { plural } from '$lib/text';
 	import Avatar from '$lib/components/Avatar.svelte';
@@ -77,9 +78,9 @@
 			>
 		</section>
 	{:else}
-		<div class="search-field" aria-disabled="true" title="La recherche arrive à l’étape 6">
+		<a class="search-field" href={resolve('/recherche')} onclick={holdKeyboard}>
 			<Icon name="search" />Rechercher dans mes notes
-		</div>
+		</a>
 
 		<div class="chip-row" role="group" aria-label="Filtrer par tags">
 			{#if data.tags.length}

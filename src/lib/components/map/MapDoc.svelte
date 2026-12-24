@@ -10,8 +10,14 @@
 	import PinsSheet from './PinsSheet.svelte';
 
 	/** Document Carte (maquette 3) : recherche de lieu, épingles, fiche en bas, liste. */
-	type Props = { docId: string; initial: PinT[]; tiles: string; listOpen: boolean };
-	let { docId, initial, tiles, listOpen = $bindable(false) }: Props = $props();
+	type Props = {
+		docId: string;
+		initial: PinT[];
+		tiles: string;
+		listOpen: boolean;
+		start?: string | null;
+	};
+	let { docId, initial, tiles, start = null, listOpen = $bindable(false) }: Props = $props();
 
 	// Chargé une fois : ensuite c'est l'écran qui fait foi (chaque modification renvoie la liste)
 	// svelte-ignore state_referenced_locally
@@ -19,7 +25,8 @@
 	// svelte-ignore state_referenced_locally
 	const api = mapApi(docId);
 	let view: MapView | undefined = $state();
-	let selected = $state<string | null>(null);
+	// svelte-ignore state_referenced_locally
+	let selected = $state<string | null>(initial.some((p) => p.id === start) ? start : null);
 	let form = $state<PinTarget | null>(null);
 	let preview = $state<Place | null>(null);
 	let move = $state<{ id: string; to: { lat: number; lng: number } | null } | null>(null);
@@ -108,6 +115,7 @@
 <div class="tree-wrap map-wrap">
 	<MapView
 		bind:this={view}
+		{start}
 		{pins}
 		{tiles}
 		{selected}

@@ -12,8 +12,8 @@
 	import TreeView from './TreeView.svelte';
 
 	/** Document Arbre : dessin, légende des familles, fiches et formulaires. */
-	type Props = { docId: string; initial: Tree; familiesOpen: boolean };
-	let { docId, initial, familiesOpen = $bindable(false) }: Props = $props();
+	type Props = { docId: string; initial: Tree; familiesOpen: boolean; start?: string | null };
+	let { docId, initial, start = null, familiesOpen = $bindable(false) }: Props = $props();
 
 	// Chargé une fois : ensuite c'est l'écran qui fait foi (chaque modification renvoie l'arbre)
 	// svelte-ignore state_referenced_locally
@@ -33,6 +33,7 @@
 	onMount(() => {
 		const saved = localStorage.getItem(KEY);
 		main = tree.people.some((p) => p.id === saved) ? saved! : (tree.people[0]?.id ?? '');
+		if (tree.people.some((p) => p.id === start)) setMain(start!);
 		legendOpen = localStorage.getItem('mynotes:legende') !== '0';
 	});
 

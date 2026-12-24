@@ -26,7 +26,7 @@
 		open: boolean;
 		folderId: string;
 		onclose: () => void;
-		start?: 'texte' | 'image' | 'import' | 'arbre' | 'relations' | null;
+		start?: 'texte' | 'image' | 'import' | 'arbre' | 'relations' | 'carte' | null;
 	};
 	let { open, folderId, onclose, start = null }: Props = $props();
 
@@ -42,6 +42,7 @@
 		if (start === 'texte') newText();
 		else if (start === 'arbre') newTree();
 		else if (start === 'relations') newTree('RELATIONS');
+		else if (start === 'carte') newTree('CARTE');
 		else mode = start === 'image' ? 'image' : start === 'import' ? null : 'types';
 	});
 	$effect(() => {
@@ -70,7 +71,7 @@
 		}
 	}
 
-	async function newTree(type: 'ARBRE' | 'RELATIONS' = 'ARBRE') {
+	async function newTree(type: 'ARBRE' | 'RELATIONS' | 'CARTE' = 'ARBRE') {
 		busy = 'Création…';
 		try {
 			const d = await createTreeDoc(folderId, type);
@@ -89,6 +90,7 @@
 		if (t === 'TEXTE') newText();
 		else if (t === 'ARBRE') newTree();
 		else if (t === 'RELATIONS') newTree('RELATIONS');
+		else if (t === 'CARTE') newTree('CARTE');
 		else if (t === 'IMAGE') mode = 'image';
 	}
 

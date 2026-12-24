@@ -16,6 +16,7 @@
 	import ZoomView from '$lib/components/ZoomView.svelte';
 	import TreeDoc from '$lib/components/tree/TreeDoc.svelte';
 	import RelDoc from '$lib/components/relations/RelDoc.svelte';
+	import MapDoc from '$lib/components/map/MapDoc.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -36,6 +37,7 @@
 	let reviewZoom = $state(false);
 	let familiesOpen = $state(false);
 	let typesOpen = $state(false);
+	let pinsOpen = $state(false);
 	let editorApi: EditorApi | null = null;
 
 	onMount(() => {
@@ -155,6 +157,11 @@
 				><Icon name="line-segments" />Types</button
 			>
 		{/if}
+		{#if doc.type === 'CARTE'}
+			<button type="button" class="pill-btn fam-btn" onclick={() => (pinsOpen = true)}
+				><Icon name="list" />Liste</button
+			>
+		{/if}
 		<button
 			type="button"
 			class="round-btn"
@@ -190,7 +197,7 @@
 <main
 	class="content doc-page"
 	class:is-text={doc.type === 'TEXTE'}
-	class:is-tree={doc.type === 'ARBRE' || doc.type === 'RELATIONS'}
+	class:is-tree={['ARBRE', 'RELATIONS', 'CARTE'].includes(doc.type)}
 >
 	{#if doc.type === 'TEXTE'}
 		<TextEditor
@@ -218,6 +225,15 @@
 		{@render docBar()}
 		{@render docTitle()}
 		<RelDoc docId={doc.id} initial={data.graph} bind:typesOpen />
+	{:else if doc.type === 'CARTE' && data.map}
+		{@render docBar()}
+		{@render docTitle()}
+		<MapDoc
+			docId={doc.id}
+			initial={data.map.pins}
+			tiles={data.map.tiles}
+			bind:listOpen={pinsOpen}
+		/>
 	{:else if doc.type === 'IMAGE'}
 		{@render docBar()}
 		{@render docTitle()}

@@ -132,6 +132,7 @@ export const newDocSchema = z.discriminatedUnion('type', [
 	}),
 	z.object({ type: z.literal('ARBRE'), title: docTitle.optional() }),
 	z.object({ type: z.literal('RELATIONS'), title: docTitle.optional() }),
+	z.object({ type: z.literal('CARTE'), title: docTitle.optional() }),
 	z.object({
 		type: z.literal('IMAGE'),
 		imageId: cuidSchema,
@@ -227,3 +228,15 @@ export const relLinkPatchSchema = z.object({
 	note: short(300).optional(),
 	swap: z.boolean().optional()
 });
+
+// ---- Document Carte
+export const pinSchema = z.object({
+	name: z.string().trim().min(1, 'Donne un nom').max(120, '120 caractères maximum'),
+	note: short(5000).optional(),
+	date: short(60).optional(),
+	color,
+	lat: z.number().min(-90).max(90),
+	lng: z.number().min(-180).max(180)
+});
+export const pinPatchSchema = pinSchema.partial();
+export const placeQuerySchema = z.string().trim().min(2).max(120);

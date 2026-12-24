@@ -97,3 +97,8 @@ export type RelType = Prisma.RelTypeModel
  * Lien entre deux bulles (sens : from → to), avec une note courte facultative
  */
 export type RelLink = Prisma.RelLinkModel
+/**
+ * Model Pin
+ * Épingle d'un document Carte
+ */
+export type Pin = Prisma.PinModel

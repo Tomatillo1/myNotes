@@ -26,15 +26,16 @@
 	let editing = $state<FolderSummary | null>(null);
 	let more = $state(false);
 	let docMenu = $state<DocSummary | null>(null);
-	// Page vide : un bouton par type déjà disponible (Carte : étape 5)
+	// Page vide : un bouton par type déjà disponible
 	const EMPTY_TYPES = [
 		{ start: 'texte', type: 'TEXTE', label: 'Texte' },
 		{ start: 'image', type: 'IMAGE', label: 'Image' },
 		{ start: 'arbre', type: 'ARBRE', label: 'Arbre' },
-		{ start: 'relations', type: 'RELATIONS', label: 'Relations' }
+		{ start: 'relations', type: 'RELATIONS', label: 'Relations' },
+		{ start: 'carte', type: 'CARTE', label: 'Carte' }
 	] as const;
 	let newDoc = $state<{
-		start: 'texte' | 'image' | 'import' | 'arbre' | 'relations' | null;
+		start: 'texte' | 'image' | 'import' | 'arbre' | 'relations' | 'carte' | null;
 	} | null>(null);
 	const docs = $derived(data.documents);
 	const NEXT_SORT: Record<DocSort, DocSort> = { recents: 'az', az: 'type', type: 'recents' };

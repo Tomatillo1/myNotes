@@ -66,7 +66,8 @@ export const ModelName = {
   Spouse: 'Spouse',
   RelNode: 'RelNode',
   RelType: 'RelType',
-  RelLink: 'RelLink'
+  RelLink: 'RelLink',
+  Pin: 'Pin'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -285,6 +286,22 @@ export const RelLinkScalarFieldEnum = {
 } as const
 
 export type RelLinkScalarFieldEnum = (typeof RelLinkScalarFieldEnum)[keyof typeof RelLinkScalarFieldEnum]
+
+
+export const PinScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  name: 'name',
+  note: 'note',
+  date: 'date',
+  color: 'color',
+  lat: 'lat',
+  lng: 'lng',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PinScalarFieldEnum = (typeof PinScalarFieldEnum)[keyof typeof PinScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -134,12 +134,12 @@ export async function createImage(
 	return summary(doc);
 }
 
-/** Nouvel arbre (ou document Relations), vide : la page propose d'ajouter la première fiche. */
+/** Nouvel arbre, document Relations ou Carte, vide : la page propose d'ajouter la suite. */
 export async function createTree(
 	userId: string,
 	folderId: string,
 	title?: string,
-	type: 'ARBRE' | 'RELATIONS' = 'ARBRE'
+	type: 'ARBRE' | 'RELATIONS' | 'CARTE' = 'ARBRE'
 ) {
 	await ownFolder(userId, folderId);
 	await checkRoom(folderId);

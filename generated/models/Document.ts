@@ -244,6 +244,7 @@ export type DocumentWhereInput = {
   families?: Prisma.FamilyListRelationFilter
   relNodes?: Prisma.RelNodeListRelationFilter
   relTypes?: Prisma.RelTypeListRelationFilter
+  pins?: Prisma.PinListRelationFilter
 }
 
 export type DocumentOrderByWithRelationInput = {
@@ -265,6 +266,7 @@ export type DocumentOrderByWithRelationInput = {
   families?: Prisma.FamilyOrderByRelationAggregateInput
   relNodes?: Prisma.RelNodeOrderByRelationAggregateInput
   relTypes?: Prisma.RelTypeOrderByRelationAggregateInput
+  pins?: Prisma.PinOrderByRelationAggregateInput
 }
 
 export type DocumentWhereUniqueInput = Prisma.AtLeast<{
@@ -289,6 +291,7 @@ export type DocumentWhereUniqueInput = Prisma.AtLeast<{
   families?: Prisma.FamilyListRelationFilter
   relNodes?: Prisma.RelNodeListRelationFilter
   relTypes?: Prisma.RelTypeListRelationFilter
+  pins?: Prisma.PinListRelationFilter
 }, "id">
 
 export type DocumentOrderByWithAggregationInput = {
@@ -344,6 +347,7 @@ export type DocumentCreateInput = {
   families?: Prisma.FamilyCreateNestedManyWithoutDocumentInput
   relNodes?: Prisma.RelNodeCreateNestedManyWithoutDocumentInput
   relTypes?: Prisma.RelTypeCreateNestedManyWithoutDocumentInput
+  pins?: Prisma.PinCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentUncheckedCreateInput = {
@@ -363,6 +367,7 @@ export type DocumentUncheckedCreateInput = {
   families?: Prisma.FamilyUncheckedCreateNestedManyWithoutDocumentInput
   relNodes?: Prisma.RelNodeUncheckedCreateNestedManyWithoutDocumentInput
   relTypes?: Prisma.RelTypeUncheckedCreateNestedManyWithoutDocumentInput
+  pins?: Prisma.PinUncheckedCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentUpdateInput = {
@@ -382,6 +387,7 @@ export type DocumentUpdateInput = {
   families?: Prisma.FamilyUpdateManyWithoutDocumentNestedInput
   relNodes?: Prisma.RelNodeUpdateManyWithoutDocumentNestedInput
   relTypes?: Prisma.RelTypeUpdateManyWithoutDocumentNestedInput
+  pins?: Prisma.PinUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentUncheckedUpdateInput = {
@@ -401,6 +407,7 @@ export type DocumentUncheckedUpdateInput = {
   families?: Prisma.FamilyUncheckedUpdateManyWithoutDocumentNestedInput
   relNodes?: Prisma.RelNodeUncheckedUpdateManyWithoutDocumentNestedInput
   relTypes?: Prisma.RelTypeUncheckedUpdateManyWithoutDocumentNestedInput
+  pins?: Prisma.PinUncheckedUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentCreateManyInput = {
@@ -650,6 +657,20 @@ export type DocumentUpdateOneRequiredWithoutRelTypesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DocumentUpdateToOneWithWhereWithoutRelTypesInput, Prisma.DocumentUpdateWithoutRelTypesInput>, Prisma.DocumentUncheckedUpdateWithoutRelTypesInput>
 }
 
+export type DocumentCreateNestedOneWithoutPinsInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutPinsInput, Prisma.DocumentUncheckedCreateWithoutPinsInput>
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutPinsInput
+  connect?: Prisma.DocumentWhereUniqueInput
+}
+
+export type DocumentUpdateOneRequiredWithoutPinsNestedInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutPinsInput, Prisma.DocumentUncheckedCreateWithoutPinsInput>
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutPinsInput
+  upsert?: Prisma.DocumentUpsertWithoutPinsInput
+  connect?: Prisma.DocumentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DocumentUpdateToOneWithWhereWithoutPinsInput, Prisma.DocumentUpdateWithoutPinsInput>, Prisma.DocumentUncheckedUpdateWithoutPinsInput>
+}
+
 export type DocumentCreateWithoutUserInput = {
   id?: string
   type: $Enums.DocType
@@ -666,6 +687,7 @@ export type DocumentCreateWithoutUserInput = {
   families?: Prisma.FamilyCreateNestedManyWithoutDocumentInput
   relNodes?: Prisma.RelNodeCreateNestedManyWithoutDocumentInput
   relTypes?: Prisma.RelTypeCreateNestedManyWithoutDocumentInput
+  pins?: Prisma.PinCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentUncheckedCreateWithoutUserInput = {
@@ -684,6 +706,7 @@ export type DocumentUncheckedCreateWithoutUserInput = {
   families?: Prisma.FamilyUncheckedCreateNestedManyWithoutDocumentInput
   relNodes?: Prisma.RelNodeUncheckedCreateNestedManyWithoutDocumentInput
   relTypes?: Prisma.RelTypeUncheckedCreateNestedManyWithoutDocumentInput
+  pins?: Prisma.PinUncheckedCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentCreateOrConnectWithoutUserInput = {
@@ -746,6 +769,7 @@ export type DocumentCreateWithoutFolderInput = {
   families?: Prisma.FamilyCreateNestedManyWithoutDocumentInput
   relNodes?: Prisma.RelNodeCreateNestedManyWithoutDocumentInput
   relTypes?: Prisma.RelTypeCreateNestedManyWithoutDocumentInput
+  pins?: Prisma.PinCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentUncheckedCreateWithoutFolderInput = {
@@ -764,6 +788,7 @@ export type DocumentUncheckedCreateWithoutFolderInput = {
   families?: Prisma.FamilyUncheckedCreateNestedManyWithoutDocumentInput
   relNodes?: Prisma.RelNodeUncheckedCreateNestedManyWithoutDocumentInput
   relTypes?: Prisma.RelTypeUncheckedCreateNestedManyWithoutDocumentInput
+  pins?: Prisma.PinUncheckedCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentCreateOrConnectWithoutFolderInput = {
@@ -808,6 +833,7 @@ export type DocumentCreateWithoutFamiliesInput = {
   people?: Prisma.PersonCreateNestedManyWithoutDocumentInput
   relNodes?: Prisma.RelNodeCreateNestedManyWithoutDocumentInput
   relTypes?: Prisma.RelTypeCreateNestedManyWithoutDocumentInput
+  pins?: Prisma.PinCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentUncheckedCreateWithoutFamiliesInput = {
@@ -826,6 +852,7 @@ export type DocumentUncheckedCreateWithoutFamiliesInput = {
   people?: Prisma.PersonUncheckedCreateNestedManyWithoutDocumentInput
   relNodes?: Prisma.RelNodeUncheckedCreateNestedManyWithoutDocumentInput
   relTypes?: Prisma.RelTypeUncheckedCreateNestedManyWithoutDocumentInput
+  pins?: Prisma.PinUncheckedCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentCreateOrConnectWithoutFamiliesInput = {
@@ -860,6 +887,7 @@ export type DocumentUpdateWithoutFamiliesInput = {
   people?: Prisma.PersonUpdateManyWithoutDocumentNestedInput
   relNodes?: Prisma.RelNodeUpdateManyWithoutDocumentNestedInput
   relTypes?: Prisma.RelTypeUpdateManyWithoutDocumentNestedInput
+  pins?: Prisma.PinUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentUncheckedUpdateWithoutFamiliesInput = {
@@ -878,6 +906,7 @@ export type DocumentUncheckedUpdateWithoutFamiliesInput = {
   people?: Prisma.PersonUncheckedUpdateManyWithoutDocumentNestedInput
   relNodes?: Prisma.RelNodeUncheckedUpdateManyWithoutDocumentNestedInput
   relTypes?: Prisma.RelTypeUncheckedUpdateManyWithoutDocumentNestedInput
+  pins?: Prisma.PinUncheckedUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentCreateWithoutPeopleInput = {
@@ -896,6 +925,7 @@ export type DocumentCreateWithoutPeopleInput = {
   families?: Prisma.FamilyCreateNestedManyWithoutDocumentInput
   relNodes?: Prisma.RelNodeCreateNestedManyWithoutDocumentInput
   relTypes?: Prisma.RelTypeCreateNestedManyWithoutDocumentInput
+  pins?: Prisma.PinCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentUncheckedCreateWithoutPeopleInput = {
@@ -914,6 +944,7 @@ export type DocumentUncheckedCreateWithoutPeopleInput = {
   families?: Prisma.FamilyUncheckedCreateNestedManyWithoutDocumentInput
   relNodes?: Prisma.RelNodeUncheckedCreateNestedManyWithoutDocumentInput
   relTypes?: Prisma.RelTypeUncheckedCreateNestedManyWithoutDocumentInput
+  pins?: Prisma.PinUncheckedCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentCreateOrConnectWithoutPeopleInput = {
@@ -948,6 +979,7 @@ export type DocumentUpdateWithoutPeopleInput = {
   families?: Prisma.FamilyUpdateManyWithoutDocumentNestedInput
   relNodes?: Prisma.RelNodeUpdateManyWithoutDocumentNestedInput
   relTypes?: Prisma.RelTypeUpdateManyWithoutDocumentNestedInput
+  pins?: Prisma.PinUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentUncheckedUpdateWithoutPeopleInput = {
@@ -966,6 +998,7 @@ export type DocumentUncheckedUpdateWithoutPeopleInput = {
   families?: Prisma.FamilyUncheckedUpdateManyWithoutDocumentNestedInput
   relNodes?: Prisma.RelNodeUncheckedUpdateManyWithoutDocumentNestedInput
   relTypes?: Prisma.RelTypeUncheckedUpdateManyWithoutDocumentNestedInput
+  pins?: Prisma.PinUncheckedUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentCreateWithoutRelNodesInput = {
@@ -984,6 +1017,7 @@ export type DocumentCreateWithoutRelNodesInput = {
   people?: Prisma.PersonCreateNestedManyWithoutDocumentInput
   families?: Prisma.FamilyCreateNestedManyWithoutDocumentInput
   relTypes?: Prisma.RelTypeCreateNestedManyWithoutDocumentInput
+  pins?: Prisma.PinCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentUncheckedCreateWithoutRelNodesInput = {
@@ -1002,6 +1036,7 @@ export type DocumentUncheckedCreateWithoutRelNodesInput = {
   people?: Prisma.PersonUncheckedCreateNestedManyWithoutDocumentInput
   families?: Prisma.FamilyUncheckedCreateNestedManyWithoutDocumentInput
   relTypes?: Prisma.RelTypeUncheckedCreateNestedManyWithoutDocumentInput
+  pins?: Prisma.PinUncheckedCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentCreateOrConnectWithoutRelNodesInput = {
@@ -1036,6 +1071,7 @@ export type DocumentUpdateWithoutRelNodesInput = {
   people?: Prisma.PersonUpdateManyWithoutDocumentNestedInput
   families?: Prisma.FamilyUpdateManyWithoutDocumentNestedInput
   relTypes?: Prisma.RelTypeUpdateManyWithoutDocumentNestedInput
+  pins?: Prisma.PinUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentUncheckedUpdateWithoutRelNodesInput = {
@@ -1054,6 +1090,7 @@ export type DocumentUncheckedUpdateWithoutRelNodesInput = {
   people?: Prisma.PersonUncheckedUpdateManyWithoutDocumentNestedInput
   families?: Prisma.FamilyUncheckedUpdateManyWithoutDocumentNestedInput
   relTypes?: Prisma.RelTypeUncheckedUpdateManyWithoutDocumentNestedInput
+  pins?: Prisma.PinUncheckedUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentCreateWithoutRelTypesInput = {
@@ -1072,6 +1109,7 @@ export type DocumentCreateWithoutRelTypesInput = {
   people?: Prisma.PersonCreateNestedManyWithoutDocumentInput
   families?: Prisma.FamilyCreateNestedManyWithoutDocumentInput
   relNodes?: Prisma.RelNodeCreateNestedManyWithoutDocumentInput
+  pins?: Prisma.PinCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentUncheckedCreateWithoutRelTypesInput = {
@@ -1090,6 +1128,7 @@ export type DocumentUncheckedCreateWithoutRelTypesInput = {
   people?: Prisma.PersonUncheckedCreateNestedManyWithoutDocumentInput
   families?: Prisma.FamilyUncheckedCreateNestedManyWithoutDocumentInput
   relNodes?: Prisma.RelNodeUncheckedCreateNestedManyWithoutDocumentInput
+  pins?: Prisma.PinUncheckedCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentCreateOrConnectWithoutRelTypesInput = {
@@ -1124,6 +1163,7 @@ export type DocumentUpdateWithoutRelTypesInput = {
   people?: Prisma.PersonUpdateManyWithoutDocumentNestedInput
   families?: Prisma.FamilyUpdateManyWithoutDocumentNestedInput
   relNodes?: Prisma.RelNodeUpdateManyWithoutDocumentNestedInput
+  pins?: Prisma.PinUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentUncheckedUpdateWithoutRelTypesInput = {
@@ -1142,6 +1182,99 @@ export type DocumentUncheckedUpdateWithoutRelTypesInput = {
   people?: Prisma.PersonUncheckedUpdateManyWithoutDocumentNestedInput
   families?: Prisma.FamilyUncheckedUpdateManyWithoutDocumentNestedInput
   relNodes?: Prisma.RelNodeUncheckedUpdateManyWithoutDocumentNestedInput
+  pins?: Prisma.PinUncheckedUpdateManyWithoutDocumentNestedInput
+}
+
+export type DocumentCreateWithoutPinsInput = {
+  id?: string
+  type: $Enums.DocType
+  title?: string
+  content?: string
+  plain?: string
+  imageId?: string | null
+  caption?: string
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutDocumentsInput
+  folder: Prisma.FolderCreateNestedOneWithoutDocumentsInput
+  people?: Prisma.PersonCreateNestedManyWithoutDocumentInput
+  families?: Prisma.FamilyCreateNestedManyWithoutDocumentInput
+  relNodes?: Prisma.RelNodeCreateNestedManyWithoutDocumentInput
+  relTypes?: Prisma.RelTypeCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentUncheckedCreateWithoutPinsInput = {
+  id?: string
+  userId: string
+  folderId: string
+  type: $Enums.DocType
+  title?: string
+  content?: string
+  plain?: string
+  imageId?: string | null
+  caption?: string
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  people?: Prisma.PersonUncheckedCreateNestedManyWithoutDocumentInput
+  families?: Prisma.FamilyUncheckedCreateNestedManyWithoutDocumentInput
+  relNodes?: Prisma.RelNodeUncheckedCreateNestedManyWithoutDocumentInput
+  relTypes?: Prisma.RelTypeUncheckedCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentCreateOrConnectWithoutPinsInput = {
+  where: Prisma.DocumentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutPinsInput, Prisma.DocumentUncheckedCreateWithoutPinsInput>
+}
+
+export type DocumentUpsertWithoutPinsInput = {
+  update: Prisma.XOR<Prisma.DocumentUpdateWithoutPinsInput, Prisma.DocumentUncheckedUpdateWithoutPinsInput>
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutPinsInput, Prisma.DocumentUncheckedCreateWithoutPinsInput>
+  where?: Prisma.DocumentWhereInput
+}
+
+export type DocumentUpdateToOneWithWhereWithoutPinsInput = {
+  where?: Prisma.DocumentWhereInput
+  data: Prisma.XOR<Prisma.DocumentUpdateWithoutPinsInput, Prisma.DocumentUncheckedUpdateWithoutPinsInput>
+}
+
+export type DocumentUpdateWithoutPinsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumDocTypeFieldUpdateOperationsInput | $Enums.DocType
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  plain?: Prisma.StringFieldUpdateOperationsInput | string
+  imageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  caption?: Prisma.StringFieldUpdateOperationsInput | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutDocumentsNestedInput
+  folder?: Prisma.FolderUpdateOneRequiredWithoutDocumentsNestedInput
+  people?: Prisma.PersonUpdateManyWithoutDocumentNestedInput
+  families?: Prisma.FamilyUpdateManyWithoutDocumentNestedInput
+  relNodes?: Prisma.RelNodeUpdateManyWithoutDocumentNestedInput
+  relTypes?: Prisma.RelTypeUpdateManyWithoutDocumentNestedInput
+}
+
+export type DocumentUncheckedUpdateWithoutPinsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  folderId?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumDocTypeFieldUpdateOperationsInput | $Enums.DocType
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  plain?: Prisma.StringFieldUpdateOperationsInput | string
+  imageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  caption?: Prisma.StringFieldUpdateOperationsInput | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  people?: Prisma.PersonUncheckedUpdateManyWithoutDocumentNestedInput
+  families?: Prisma.FamilyUncheckedUpdateManyWithoutDocumentNestedInput
+  relNodes?: Prisma.RelNodeUncheckedUpdateManyWithoutDocumentNestedInput
+  relTypes?: Prisma.RelTypeUncheckedUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentCreateManyUserInput = {
@@ -1174,6 +1307,7 @@ export type DocumentUpdateWithoutUserInput = {
   families?: Prisma.FamilyUpdateManyWithoutDocumentNestedInput
   relNodes?: Prisma.RelNodeUpdateManyWithoutDocumentNestedInput
   relTypes?: Prisma.RelTypeUpdateManyWithoutDocumentNestedInput
+  pins?: Prisma.PinUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentUncheckedUpdateWithoutUserInput = {
@@ -1192,6 +1326,7 @@ export type DocumentUncheckedUpdateWithoutUserInput = {
   families?: Prisma.FamilyUncheckedUpdateManyWithoutDocumentNestedInput
   relNodes?: Prisma.RelNodeUncheckedUpdateManyWithoutDocumentNestedInput
   relTypes?: Prisma.RelTypeUncheckedUpdateManyWithoutDocumentNestedInput
+  pins?: Prisma.PinUncheckedUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentUncheckedUpdateManyWithoutUserInput = {
@@ -1238,6 +1373,7 @@ export type DocumentUpdateWithoutFolderInput = {
   families?: Prisma.FamilyUpdateManyWithoutDocumentNestedInput
   relNodes?: Prisma.RelNodeUpdateManyWithoutDocumentNestedInput
   relTypes?: Prisma.RelTypeUpdateManyWithoutDocumentNestedInput
+  pins?: Prisma.PinUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentUncheckedUpdateWithoutFolderInput = {
@@ -1256,6 +1392,7 @@ export type DocumentUncheckedUpdateWithoutFolderInput = {
   families?: Prisma.FamilyUncheckedUpdateManyWithoutDocumentNestedInput
   relNodes?: Prisma.RelNodeUncheckedUpdateManyWithoutDocumentNestedInput
   relTypes?: Prisma.RelTypeUncheckedUpdateManyWithoutDocumentNestedInput
+  pins?: Prisma.PinUncheckedUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentUncheckedUpdateManyWithoutFolderInput = {
@@ -1282,6 +1419,7 @@ export type DocumentCountOutputType = {
   families: number
   relNodes: number
   relTypes: number
+  pins: number
 }
 
 export type DocumentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1289,6 +1427,7 @@ export type DocumentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   families?: boolean | DocumentCountOutputTypeCountFamiliesArgs
   relNodes?: boolean | DocumentCountOutputTypeCountRelNodesArgs
   relTypes?: boolean | DocumentCountOutputTypeCountRelTypesArgs
+  pins?: boolean | DocumentCountOutputTypeCountPinsArgs
 }
 
 /**
@@ -1329,6 +1468,13 @@ export type DocumentCountOutputTypeCountRelTypesArgs<ExtArgs extends runtime.Typ
   where?: Prisma.RelTypeWhereInput
 }
 
+/**
+ * DocumentCountOutputType without action
+ */
+export type DocumentCountOutputTypeCountPinsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PinWhereInput
+}
+
 
 export type DocumentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1349,6 +1495,7 @@ export type DocumentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   families?: boolean | Prisma.Document$familiesArgs<ExtArgs>
   relNodes?: boolean | Prisma.Document$relNodesArgs<ExtArgs>
   relTypes?: boolean | Prisma.Document$relTypesArgs<ExtArgs>
+  pins?: boolean | Prisma.Document$pinsArgs<ExtArgs>
   _count?: boolean | Prisma.DocumentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["document"]>
 
@@ -1409,6 +1556,7 @@ export type DocumentInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   families?: boolean | Prisma.Document$familiesArgs<ExtArgs>
   relNodes?: boolean | Prisma.Document$relNodesArgs<ExtArgs>
   relTypes?: boolean | Prisma.Document$relTypesArgs<ExtArgs>
+  pins?: boolean | Prisma.Document$pinsArgs<ExtArgs>
   _count?: boolean | Prisma.DocumentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DocumentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1429,6 +1577,7 @@ export type $DocumentPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     families: Prisma.$FamilyPayload<ExtArgs>[]
     relNodes: Prisma.$RelNodePayload<ExtArgs>[]
     relTypes: Prisma.$RelTypePayload<ExtArgs>[]
+    pins: Prisma.$PinPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1855,6 +2004,7 @@ export interface Prisma__DocumentClient<T, Null = never, ExtArgs extends runtime
   families<T extends Prisma.Document$familiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$familiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FamilyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   relNodes<T extends Prisma.Document$relNodesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$relNodesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RelNodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   relTypes<T extends Prisma.Document$relTypesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$relTypesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RelTypePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  pins<T extends Prisma.Document$pinsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$pinsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PinPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2385,6 +2535,30 @@ export type Document$relTypesArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.RelTypeScalarFieldEnum | Prisma.RelTypeScalarFieldEnum[]
+}
+
+/**
+ * Document.pins
+ */
+export type Document$pinsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Pin
+   */
+  select?: Prisma.PinSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Pin
+   */
+  omit?: Prisma.PinOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PinInclude<ExtArgs> | null
+  where?: Prisma.PinWhereInput
+  orderBy?: Prisma.PinOrderByWithRelationInput | Prisma.PinOrderByWithRelationInput[]
+  cursor?: Prisma.PinWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PinScalarFieldEnum | Prisma.PinScalarFieldEnum[]
 }
 
 /**

@@ -1,7 +1,7 @@
 /** Erreurs métier, converties en réponses HTTP par les actions. */
 export class DomainError extends Error {
 	constructor(
-		public status: 400 | 403 | 404 | 409 | 429,
+		public status: 400 | 403 | 404 | 409 | 429 | 502,
 		message: string
 	) {
 		super(message);

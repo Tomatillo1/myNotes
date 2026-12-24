@@ -30,8 +30,7 @@ export const DOC_TYPES = {
 		label: 'Carte',
 		icon: 'doc-carte',
 		color: '#7d8445',
-		hint: 'Des lieux épinglés sur une carte',
-		step: 5
+		hint: 'Des lieux épinglés sur une carte'
 	}
 } as const;
 export type DocType = keyof typeof DOC_TYPES;

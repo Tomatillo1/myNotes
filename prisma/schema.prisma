@@ -194,6 +194,7 @@ model Document {
   families Family[]
   relNodes RelNode[]
   relTypes RelType[]
+  pins     Pin[]
 
   @@index([folderId, deletedAt])
   @@index([userId])
@@ -341,4 +342,23 @@ model RelLink {
   @@unique([fromId, toId, typeId])
   @@index([toId])
   @@index([typeId])
+}
+
+/// Épingle d'un document Carte
+model Pin {
+  id         String   @id @default(cuid())
+  documentId String
+  name       String
+  note       String   @default("")
+  /// Date en texte libre (« 1314 », « vers 1290 »)
+  date       String   @default("")
+  color      String   @default("bleu")
+  lat        Float
+  lng        Float
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
 }

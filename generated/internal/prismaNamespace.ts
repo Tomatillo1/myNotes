@@ -399,7 +399,8 @@ export const ModelName = {
   Spouse: 'Spouse',
   RelNode: 'RelNode',
   RelType: 'RelType',
-  RelLink: 'RelLink'
+  RelLink: 'RelLink',
+  Pin: 'Pin'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -415,7 +416,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "passwordResetToken" | "rateLimit" | "image" | "folder" | "tag" | "folderTag" | "document" | "family" | "person" | "parentLink" | "spouse" | "relNode" | "relType" | "relLink"
+    modelProps: "user" | "session" | "passwordResetToken" | "rateLimit" | "image" | "folder" | "tag" | "folderTag" | "document" | "family" | "person" | "parentLink" | "spouse" | "relNode" | "relType" | "relLink" | "pin"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1603,6 +1604,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Pin: {
+      payload: Prisma.$PinPayload<ExtArgs>
+      fields: Prisma.PinFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PinFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PinPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PinFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PinPayload>
+        }
+        findFirst: {
+          args: Prisma.PinFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PinPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PinFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PinPayload>
+        }
+        findMany: {
+          args: Prisma.PinFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PinPayload>[]
+        }
+        create: {
+          args: Prisma.PinCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PinPayload>
+        }
+        createMany: {
+          args: Prisma.PinCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PinCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PinPayload>[]
+        }
+        delete: {
+          args: Prisma.PinDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PinPayload>
+        }
+        update: {
+          args: Prisma.PinUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PinPayload>
+        }
+        deleteMany: {
+          args: Prisma.PinDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PinUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PinUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PinPayload>[]
+        }
+        upsert: {
+          args: Prisma.PinUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PinPayload>
+        }
+        aggregate: {
+          args: Prisma.PinAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePin>
+        }
+        groupBy: {
+          args: Prisma.PinGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PinGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PinCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PinCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1842,6 +1917,22 @@ export const RelLinkScalarFieldEnum = {
 } as const
 
 export type RelLinkScalarFieldEnum = (typeof RelLinkScalarFieldEnum)[keyof typeof RelLinkScalarFieldEnum]
+
+
+export const PinScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  name: 'name',
+  note: 'note',
+  date: 'date',
+  color: 'color',
+  lat: 'lat',
+  lng: 'lng',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PinScalarFieldEnum = (typeof PinScalarFieldEnum)[keyof typeof PinScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2138,6 +2229,7 @@ export type GlobalOmitConfig = {
   relNode?: Prisma.RelNodeOmit
   relType?: Prisma.RelTypeOmit
   relLink?: Prisma.RelLinkOmit
+  pin?: Prisma.PinOmit
 }
 
 /* Types for Logging */

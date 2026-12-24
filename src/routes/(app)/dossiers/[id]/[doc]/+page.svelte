@@ -6,7 +6,8 @@
 	import { createAutosave, readDraft } from '$lib/autosave.svelte';
 	import { navMemory } from '$lib/nav-memory.svelte';
 	import { portal } from '$lib/portal';
-	import { scanText } from '$lib/ocr';
+	import { scanText, type Quad } from '$lib/ocr';
+	import CropSheet from '$lib/components/CropSheet.svelte';
 	import { showToast } from '$lib/toast.svelte';
 	import DocMenu from '$lib/components/DocMenu.svelte';
 	import Icon from '$lib/components/Icon.svelte';
@@ -69,14 +70,22 @@
 		}
 	}
 
-	async function scanned(e: Event) {
+	// Photo prise : d'abord le cadrage, puis la lecture de la zone choisie
+	let cropFile = $state<File | null>(null);
+	function scanned(e: Event) {
 		const input = e.currentTarget as HTMLInputElement;
 		const file = input.files?.[0];
 		input.value = '';
+		if (file) cropFile = file;
+	}
+
+	async function readCropped(quad: Quad) {
+		const file = cropFile;
 		if (!file) return;
+		cropFile = null;
 		scan = { p: 0, step: 'Préparation…' };
 		try {
-			const text = await scanText(file, (p, step) => (scan = { p, step }));
+			const text = await scanText(file, (p, step) => (scan = { p, step }), quad);
 			scan = null;
 			if (!text.trim()) {
 				showToast({
@@ -233,6 +242,8 @@
 		<ZoomView src={doc.imageUrl} alt={title || 'Image'} onclose={() => (zoom = false)} />
 	</div>
 {/if}
+
+<CropSheet file={cropFile} onclose={() => (cropFile = null)} ondone={readCropped} />
 
 <Sheet open={!!scan} label="Scan du texte" onclose={() => {}}>
 	{#if scan}

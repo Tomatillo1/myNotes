@@ -4557,3 +4557,55 @@
 		overscroll-behavior: contain;
 	}
 }
+
+@layer components {
+	/* Cadrage avant le scan */
+	.crop-box {
+		position: relative;
+		width: auto;
+		max-width: 100%;
+		max-height: 52vh;
+		margin: 14px auto 6px;
+		background: #000;
+		user-select: none;
+		-webkit-user-select: none;
+		-webkit-touch-callout: none;
+	}
+	.crop-box img {
+		display: block;
+		border-radius: 6px;
+		width: 100%;
+		height: 100%;
+		object-fit: fill;
+		pointer-events: none;
+	}
+	.crop-svg {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+		touch-action: none;
+		cursor: crosshair;
+	}
+	.crop-mask {
+		fill: rgba(0, 0, 0, 0.62);
+	}
+	.crop-edge {
+		fill: none;
+		stroke: #fff;
+		stroke-width: 2px;
+		vector-effect: non-scaling-stroke;
+	}
+	.crop-handle {
+		fill: #fff;
+		stroke: var(--accent, #4a6fa5);
+		stroke-width: 3px;
+		vector-effect: non-scaling-stroke;
+		filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+	}
+	.crop-all {
+		display: block;
+		margin: 6px auto 0;
+	}
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { confidentText, tidy } from './ocr';
+import { confidentText, squareToQuad, tidy } from './ocr';
 
 describe('tidy (texte scanné)', () => {
 	it('recolle les lignes et les mots coupés, garde les paragraphes', () => {
@@ -62,5 +62,36 @@ describe('confidentText', () => {
 		expect(tidy('Titre\n• Un point\nqui continue\n• Deux')).toBe(
 			'Titre\n\n• Un point qui continue\n\n• Deux'
 		);
+	});
+});
+
+describe('squareToQuad (redressement du cadre)', () => {
+	const at = (P: number[][], u: number, v: number) => {
+		const m = squareToQuad(P);
+		const z = m.g * u + m.h * v + 1;
+		return [(m.a * u + m.b * v + m.c) / z, (m.d * u + m.e * v + m.f) / z].map(
+			(n) => Math.round(n * 1000) / 1000
+		);
+	};
+	it('envoie les coins du carré sur les coins du cadre, même de biais', () => {
+		const P = [
+			[10, 20],
+			[300, 5],
+			[320, 400],
+			[0, 380]
+		];
+		expect(at(P, 0, 0)).toEqual([10, 20]);
+		expect(at(P, 1, 0)).toEqual([300, 5]);
+		expect(at(P, 1, 1)).toEqual([320, 400]);
+		expect(at(P, 0, 1)).toEqual([0, 380]);
+	});
+	it('rectangle : simple mise à l’échelle', () => {
+		const P = [
+			[0, 0],
+			[200, 0],
+			[200, 100],
+			[0, 100]
+		];
+		expect(at(P, 0.5, 0.5)).toEqual([100, 50]);
 	});
 });

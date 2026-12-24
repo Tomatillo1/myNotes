@@ -171,7 +171,9 @@
 				{/each}
 				{#if !all && g.hits.length > FIRST}
 					<button type="button" class="link-btn sp-more" onclick={() => (open = [...open, g.kind])}
-						>Voir les {g.hits.length - FIRST} autres</button
+						>{g.hits.length - FIRST === 1
+							? 'Voir 1 autre résultat'
+							: `Voir les ${g.hits.length - FIRST} autres`}</button
 					>
 				{/if}
 			</section>

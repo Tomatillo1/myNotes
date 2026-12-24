@@ -134,6 +134,17 @@ export async function createImage(
 	return summary(doc);
 }
 
+/** Nouvel arbre généalogique (vide : la page propose d'ajouter la première personne). */
+export async function createTree(userId: string, folderId: string, title?: string) {
+	await ownFolder(userId, folderId);
+	await checkRoom(folderId);
+	const doc = await prisma.document.create({
+		data: { userId, folderId, type: 'ARBRE', title: title?.trim() || 'Sans titre' },
+		select: rowSelect
+	});
+	return summary(doc);
+}
+
 export type DocPatch = {
 	title?: string;
 	content?: string;

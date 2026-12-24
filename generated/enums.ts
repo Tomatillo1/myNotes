@@ -35,3 +35,11 @@ export const DocType = {
 } as const
 
 export type DocType = (typeof DocType)[keyof typeof DocType]
+
+
+export const Gender = {
+  M: 'M',
+  F: 'F'
+} as const
+
+export type Gender = (typeof Gender)[keyof typeof Gender]

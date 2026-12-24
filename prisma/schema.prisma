@@ -188,9 +188,84 @@ model Document {
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  folder Folder @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folder   Folder   @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  people   Person[]
+  families Family[]
 
   @@index([folderId, deletedAt])
   @@index([userId])
+}
+
+enum Gender {
+  M
+  F
+}
+
+/// Famille / dynastie d'un document Arbre (bande de couleur des cartes + légende)
+model Family {
+  id         String   @id @default(cuid())
+  documentId String
+  name       String
+  /// Clé de USER_COLORS (bleu, vert, rose…)
+  color      String   @default("bleu")
+  createdAt  DateTime @default(now())
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  people   Person[]
+
+  @@index([documentId])
+}
+
+/// Personne d'un document Arbre
+model Person {
+  id          String   @id @default(cuid())
+  documentId  String
+  name        String
+  gender      Gender
+  /// Titre libre (« roi de France », « le Hutin »)
+  title       String   @default("")
+  /// Dates en texte libre (« vers 1290 »)
+  born        String   @default("")
+  died        String   @default("")
+  description String   @default("")
+  /// Portrait (table Image, type PERSON)
+  imageId     String?
+  familyId    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  document Document     @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  family   Family?      @relation(fields: [familyId], references: [id], onDelete: SetNull)
+  parents  ParentLink[] @relation("child")
+  children ParentLink[] @relation("parent")
+  spousesA Spouse[]     @relation("a")
+  spousesB Spouse[]     @relation("b")
+
+  @@index([documentId])
+}
+
+/// Lien parent → enfant (2 parents au plus par personne)
+model ParentLink {
+  childId  String
+  parentId String
+
+  child  Person @relation("child", fields: [childId], references: [id], onDelete: Cascade)
+  parent Person @relation("parent", fields: [parentId], references: [id], onDelete: Cascade)
+
+  @@id([childId, parentId])
+  @@index([parentId])
+}
+
+/// Couple (aId < bId) ; `createdAt` donne l'ordre des mariages
+model Spouse {
+  aId       String
+  bId       String
+  createdAt DateTime @default(now())
+
+  a Person @relation("a", fields: [aId], references: [id], onDelete: Cascade)
+  b Person @relation("b", fields: [bId], references: [id], onDelete: Cascade)
+
+  @@id([aId, bId])
+  @@index([bId])
 }

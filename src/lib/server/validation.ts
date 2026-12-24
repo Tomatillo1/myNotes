@@ -130,6 +130,7 @@ export const newDocSchema = z.discriminatedUnion('type', [
 		title: docTitle.optional(),
 		html: z.string().max(300_000).optional()
 	}),
+	z.object({ type: z.literal('ARBRE'), title: docTitle.optional() }),
 	z.object({
 		type: z.literal('IMAGE'),
 		imageId: cuidSchema,
@@ -147,3 +148,34 @@ export const docPatchSchema = z
 		folderId: cuidSchema.optional()
 	})
 	.refine((p) => Object.values(p).some((v) => v !== undefined), 'Rien à modifier');
+
+// ---- Arbre généalogique
+const short = (n: number) => z.string().trim().max(n, `${n} caractères maximum`);
+export const personSchema = z.object({
+	name: z.string().trim().min(1, 'Donne un nom').max(120, '120 caractères maximum'),
+	gender: z.enum(['M', 'F'], { message: 'Choisis Homme ou Femme' }),
+	title: short(120).optional(),
+	born: short(60).optional(),
+	died: short(60).optional(),
+	description: short(5000).optional(),
+	imageId: cuidSchema.nullable().optional(),
+	familyId: cuidSchema.nullable().optional()
+});
+export const personPatchSchema = personSchema.partial();
+const relKind = z.enum(['parent', 'child', 'spouse']);
+export const addPersonSchema = z
+	.object({
+		person: personSchema.optional(),
+		existingId: cuidSchema.optional(),
+		rel: z
+			.object({ kind: relKind, of: cuidSchema, otherParentId: cuidSchema.nullable().optional() })
+			.optional()
+	})
+	.refine((d) => !!d.person !== !!d.existingId, 'Requête invalide')
+	.refine((d) => !d.existingId || !!d.rel, 'Requête invalide');
+export const linkSchema = z.object({ kind: relKind, of: cuidSchema, other: cuidSchema });
+export const familySchema = z.object({
+	name: z.string().trim().min(1, 'Donne un nom').max(60, '60 caractères maximum'),
+	color
+});
+export const familyPatchSchema = familySchema.partial();

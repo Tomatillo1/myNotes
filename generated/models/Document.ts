@@ -240,6 +240,8 @@ export type DocumentWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Document"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   folder?: Prisma.XOR<Prisma.FolderScalarRelationFilter, Prisma.FolderWhereInput>
+  people?: Prisma.PersonListRelationFilter
+  families?: Prisma.FamilyListRelationFilter
 }
 
 export type DocumentOrderByWithRelationInput = {
@@ -257,6 +259,8 @@ export type DocumentOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   folder?: Prisma.FolderOrderByWithRelationInput
+  people?: Prisma.PersonOrderByRelationAggregateInput
+  families?: Prisma.FamilyOrderByRelationAggregateInput
 }
 
 export type DocumentWhereUniqueInput = Prisma.AtLeast<{
@@ -277,6 +281,8 @@ export type DocumentWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Document"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   folder?: Prisma.XOR<Prisma.FolderScalarRelationFilter, Prisma.FolderWhereInput>
+  people?: Prisma.PersonListRelationFilter
+  families?: Prisma.FamilyListRelationFilter
 }, "id">
 
 export type DocumentOrderByWithAggregationInput = {
@@ -328,6 +334,8 @@ export type DocumentCreateInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutDocumentsInput
   folder: Prisma.FolderCreateNestedOneWithoutDocumentsInput
+  people?: Prisma.PersonCreateNestedManyWithoutDocumentInput
+  families?: Prisma.FamilyCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentUncheckedCreateInput = {
@@ -343,6 +351,8 @@ export type DocumentUncheckedCreateInput = {
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  people?: Prisma.PersonUncheckedCreateNestedManyWithoutDocumentInput
+  families?: Prisma.FamilyUncheckedCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentUpdateInput = {
@@ -358,6 +368,8 @@ export type DocumentUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutDocumentsNestedInput
   folder?: Prisma.FolderUpdateOneRequiredWithoutDocumentsNestedInput
+  people?: Prisma.PersonUpdateManyWithoutDocumentNestedInput
+  families?: Prisma.FamilyUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentUncheckedUpdateInput = {
@@ -373,6 +385,8 @@ export type DocumentUncheckedUpdateInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  people?: Prisma.PersonUncheckedUpdateManyWithoutDocumentNestedInput
+  families?: Prisma.FamilyUncheckedUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentCreateManyInput = {
@@ -473,6 +487,11 @@ export type DocumentMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
 }
 
+export type DocumentScalarRelationFilter = {
+  is?: Prisma.DocumentWhereInput
+  isNot?: Prisma.DocumentWhereInput
+}
+
 export type DocumentCreateNestedManyWithoutUserInput = {
   create?: Prisma.XOR<Prisma.DocumentCreateWithoutUserInput, Prisma.DocumentUncheckedCreateWithoutUserInput> | Prisma.DocumentCreateWithoutUserInput[] | Prisma.DocumentUncheckedCreateWithoutUserInput[]
   connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutUserInput | Prisma.DocumentCreateOrConnectWithoutUserInput[]
@@ -561,6 +580,34 @@ export type EnumDocTypeFieldUpdateOperationsInput = {
   set?: $Enums.DocType
 }
 
+export type DocumentCreateNestedOneWithoutFamiliesInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutFamiliesInput, Prisma.DocumentUncheckedCreateWithoutFamiliesInput>
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutFamiliesInput
+  connect?: Prisma.DocumentWhereUniqueInput
+}
+
+export type DocumentUpdateOneRequiredWithoutFamiliesNestedInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutFamiliesInput, Prisma.DocumentUncheckedCreateWithoutFamiliesInput>
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutFamiliesInput
+  upsert?: Prisma.DocumentUpsertWithoutFamiliesInput
+  connect?: Prisma.DocumentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DocumentUpdateToOneWithWhereWithoutFamiliesInput, Prisma.DocumentUpdateWithoutFamiliesInput>, Prisma.DocumentUncheckedUpdateWithoutFamiliesInput>
+}
+
+export type DocumentCreateNestedOneWithoutPeopleInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutPeopleInput, Prisma.DocumentUncheckedCreateWithoutPeopleInput>
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutPeopleInput
+  connect?: Prisma.DocumentWhereUniqueInput
+}
+
+export type DocumentUpdateOneRequiredWithoutPeopleNestedInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutPeopleInput, Prisma.DocumentUncheckedCreateWithoutPeopleInput>
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutPeopleInput
+  upsert?: Prisma.DocumentUpsertWithoutPeopleInput
+  connect?: Prisma.DocumentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DocumentUpdateToOneWithWhereWithoutPeopleInput, Prisma.DocumentUpdateWithoutPeopleInput>, Prisma.DocumentUncheckedUpdateWithoutPeopleInput>
+}
+
 export type DocumentCreateWithoutUserInput = {
   id?: string
   type: $Enums.DocType
@@ -573,6 +620,8 @@ export type DocumentCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   folder: Prisma.FolderCreateNestedOneWithoutDocumentsInput
+  people?: Prisma.PersonCreateNestedManyWithoutDocumentInput
+  families?: Prisma.FamilyCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentUncheckedCreateWithoutUserInput = {
@@ -587,6 +636,8 @@ export type DocumentUncheckedCreateWithoutUserInput = {
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  people?: Prisma.PersonUncheckedCreateNestedManyWithoutDocumentInput
+  families?: Prisma.FamilyUncheckedCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentCreateOrConnectWithoutUserInput = {
@@ -645,6 +696,8 @@ export type DocumentCreateWithoutFolderInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutDocumentsInput
+  people?: Prisma.PersonCreateNestedManyWithoutDocumentInput
+  families?: Prisma.FamilyCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentUncheckedCreateWithoutFolderInput = {
@@ -659,6 +712,8 @@ export type DocumentUncheckedCreateWithoutFolderInput = {
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  people?: Prisma.PersonUncheckedCreateNestedManyWithoutDocumentInput
+  families?: Prisma.FamilyUncheckedCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentCreateOrConnectWithoutFolderInput = {
@@ -687,6 +742,166 @@ export type DocumentUpdateManyWithWhereWithoutFolderInput = {
   data: Prisma.XOR<Prisma.DocumentUpdateManyMutationInput, Prisma.DocumentUncheckedUpdateManyWithoutFolderInput>
 }
 
+export type DocumentCreateWithoutFamiliesInput = {
+  id?: string
+  type: $Enums.DocType
+  title?: string
+  content?: string
+  plain?: string
+  imageId?: string | null
+  caption?: string
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutDocumentsInput
+  folder: Prisma.FolderCreateNestedOneWithoutDocumentsInput
+  people?: Prisma.PersonCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentUncheckedCreateWithoutFamiliesInput = {
+  id?: string
+  userId: string
+  folderId: string
+  type: $Enums.DocType
+  title?: string
+  content?: string
+  plain?: string
+  imageId?: string | null
+  caption?: string
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  people?: Prisma.PersonUncheckedCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentCreateOrConnectWithoutFamiliesInput = {
+  where: Prisma.DocumentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutFamiliesInput, Prisma.DocumentUncheckedCreateWithoutFamiliesInput>
+}
+
+export type DocumentUpsertWithoutFamiliesInput = {
+  update: Prisma.XOR<Prisma.DocumentUpdateWithoutFamiliesInput, Prisma.DocumentUncheckedUpdateWithoutFamiliesInput>
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutFamiliesInput, Prisma.DocumentUncheckedCreateWithoutFamiliesInput>
+  where?: Prisma.DocumentWhereInput
+}
+
+export type DocumentUpdateToOneWithWhereWithoutFamiliesInput = {
+  where?: Prisma.DocumentWhereInput
+  data: Prisma.XOR<Prisma.DocumentUpdateWithoutFamiliesInput, Prisma.DocumentUncheckedUpdateWithoutFamiliesInput>
+}
+
+export type DocumentUpdateWithoutFamiliesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumDocTypeFieldUpdateOperationsInput | $Enums.DocType
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  plain?: Prisma.StringFieldUpdateOperationsInput | string
+  imageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  caption?: Prisma.StringFieldUpdateOperationsInput | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutDocumentsNestedInput
+  folder?: Prisma.FolderUpdateOneRequiredWithoutDocumentsNestedInput
+  people?: Prisma.PersonUpdateManyWithoutDocumentNestedInput
+}
+
+export type DocumentUncheckedUpdateWithoutFamiliesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  folderId?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumDocTypeFieldUpdateOperationsInput | $Enums.DocType
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  plain?: Prisma.StringFieldUpdateOperationsInput | string
+  imageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  caption?: Prisma.StringFieldUpdateOperationsInput | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  people?: Prisma.PersonUncheckedUpdateManyWithoutDocumentNestedInput
+}
+
+export type DocumentCreateWithoutPeopleInput = {
+  id?: string
+  type: $Enums.DocType
+  title?: string
+  content?: string
+  plain?: string
+  imageId?: string | null
+  caption?: string
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutDocumentsInput
+  folder: Prisma.FolderCreateNestedOneWithoutDocumentsInput
+  families?: Prisma.FamilyCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentUncheckedCreateWithoutPeopleInput = {
+  id?: string
+  userId: string
+  folderId: string
+  type: $Enums.DocType
+  title?: string
+  content?: string
+  plain?: string
+  imageId?: string | null
+  caption?: string
+  deletedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  families?: Prisma.FamilyUncheckedCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentCreateOrConnectWithoutPeopleInput = {
+  where: Prisma.DocumentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutPeopleInput, Prisma.DocumentUncheckedCreateWithoutPeopleInput>
+}
+
+export type DocumentUpsertWithoutPeopleInput = {
+  update: Prisma.XOR<Prisma.DocumentUpdateWithoutPeopleInput, Prisma.DocumentUncheckedUpdateWithoutPeopleInput>
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutPeopleInput, Prisma.DocumentUncheckedCreateWithoutPeopleInput>
+  where?: Prisma.DocumentWhereInput
+}
+
+export type DocumentUpdateToOneWithWhereWithoutPeopleInput = {
+  where?: Prisma.DocumentWhereInput
+  data: Prisma.XOR<Prisma.DocumentUpdateWithoutPeopleInput, Prisma.DocumentUncheckedUpdateWithoutPeopleInput>
+}
+
+export type DocumentUpdateWithoutPeopleInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumDocTypeFieldUpdateOperationsInput | $Enums.DocType
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  plain?: Prisma.StringFieldUpdateOperationsInput | string
+  imageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  caption?: Prisma.StringFieldUpdateOperationsInput | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutDocumentsNestedInput
+  folder?: Prisma.FolderUpdateOneRequiredWithoutDocumentsNestedInput
+  families?: Prisma.FamilyUpdateManyWithoutDocumentNestedInput
+}
+
+export type DocumentUncheckedUpdateWithoutPeopleInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  folderId?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumDocTypeFieldUpdateOperationsInput | $Enums.DocType
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  plain?: Prisma.StringFieldUpdateOperationsInput | string
+  imageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  caption?: Prisma.StringFieldUpdateOperationsInput | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  families?: Prisma.FamilyUncheckedUpdateManyWithoutDocumentNestedInput
+}
+
 export type DocumentCreateManyUserInput = {
   id?: string
   folderId: string
@@ -713,6 +928,8 @@ export type DocumentUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   folder?: Prisma.FolderUpdateOneRequiredWithoutDocumentsNestedInput
+  people?: Prisma.PersonUpdateManyWithoutDocumentNestedInput
+  families?: Prisma.FamilyUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentUncheckedUpdateWithoutUserInput = {
@@ -727,6 +944,8 @@ export type DocumentUncheckedUpdateWithoutUserInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  people?: Prisma.PersonUncheckedUpdateManyWithoutDocumentNestedInput
+  families?: Prisma.FamilyUncheckedUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentUncheckedUpdateManyWithoutUserInput = {
@@ -769,6 +988,8 @@ export type DocumentUpdateWithoutFolderInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutDocumentsNestedInput
+  people?: Prisma.PersonUpdateManyWithoutDocumentNestedInput
+  families?: Prisma.FamilyUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentUncheckedUpdateWithoutFolderInput = {
@@ -783,6 +1004,8 @@ export type DocumentUncheckedUpdateWithoutFolderInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  people?: Prisma.PersonUncheckedUpdateManyWithoutDocumentNestedInput
+  families?: Prisma.FamilyUncheckedUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentUncheckedUpdateManyWithoutFolderInput = {
@@ -800,6 +1023,44 @@ export type DocumentUncheckedUpdateManyWithoutFolderInput = {
 }
 
 
+/**
+ * Count Type DocumentCountOutputType
+ */
+
+export type DocumentCountOutputType = {
+  people: number
+  families: number
+}
+
+export type DocumentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  people?: boolean | DocumentCountOutputTypeCountPeopleArgs
+  families?: boolean | DocumentCountOutputTypeCountFamiliesArgs
+}
+
+/**
+ * DocumentCountOutputType without action
+ */
+export type DocumentCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DocumentCountOutputType
+   */
+  select?: Prisma.DocumentCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * DocumentCountOutputType without action
+ */
+export type DocumentCountOutputTypeCountPeopleArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PersonWhereInput
+}
+
+/**
+ * DocumentCountOutputType without action
+ */
+export type DocumentCountOutputTypeCountFamiliesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FamilyWhereInput
+}
+
 
 export type DocumentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -816,6 +1077,9 @@ export type DocumentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   folder?: boolean | Prisma.FolderDefaultArgs<ExtArgs>
+  people?: boolean | Prisma.Document$peopleArgs<ExtArgs>
+  families?: boolean | Prisma.Document$familiesArgs<ExtArgs>
+  _count?: boolean | Prisma.DocumentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["document"]>
 
 export type DocumentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -871,6 +1135,9 @@ export type DocumentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs =
 export type DocumentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   folder?: boolean | Prisma.FolderDefaultArgs<ExtArgs>
+  people?: boolean | Prisma.Document$peopleArgs<ExtArgs>
+  families?: boolean | Prisma.Document$familiesArgs<ExtArgs>
+  _count?: boolean | Prisma.DocumentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DocumentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -886,6 +1153,8 @@ export type $DocumentPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
     folder: Prisma.$FolderPayload<ExtArgs>
+    people: Prisma.$PersonPayload<ExtArgs>[]
+    families: Prisma.$FamilyPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1308,6 +1577,8 @@ export interface Prisma__DocumentClient<T, Null = never, ExtArgs extends runtime
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   folder<T extends Prisma.FolderDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FolderDefaultArgs<ExtArgs>>): Prisma.Prisma__FolderClient<runtime.Types.Result.GetResult<Prisma.$FolderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  people<T extends Prisma.Document$peopleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$peopleArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PersonPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  families<T extends Prisma.Document$familiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$familiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FamilyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1742,6 +2013,54 @@ export type DocumentDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Limit how many Documents to delete.
    */
   limit?: number
+}
+
+/**
+ * Document.people
+ */
+export type Document$peopleArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Person
+   */
+  select?: Prisma.PersonSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Person
+   */
+  omit?: Prisma.PersonOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PersonInclude<ExtArgs> | null
+  where?: Prisma.PersonWhereInput
+  orderBy?: Prisma.PersonOrderByWithRelationInput | Prisma.PersonOrderByWithRelationInput[]
+  cursor?: Prisma.PersonWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PersonScalarFieldEnum | Prisma.PersonScalarFieldEnum[]
+}
+
+/**
+ * Document.families
+ */
+export type Document$familiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Family
+   */
+  select?: Prisma.FamilySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Family
+   */
+  omit?: Prisma.FamilyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FamilyInclude<ExtArgs> | null
+  where?: Prisma.FamilyWhereInput
+  orderBy?: Prisma.FamilyOrderByWithRelationInput | Prisma.FamilyOrderByWithRelationInput[]
+  cursor?: Prisma.FamilyWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FamilyScalarFieldEnum | Prisma.FamilyScalarFieldEnum[]
 }
 
 /**

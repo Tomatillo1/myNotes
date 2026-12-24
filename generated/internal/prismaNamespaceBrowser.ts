@@ -59,7 +59,11 @@ export const ModelName = {
   Folder: 'Folder',
   Tag: 'Tag',
   FolderTag: 'FolderTag',
-  Document: 'Document'
+  Document: 'Document',
+  Family: 'Family',
+  Person: 'Person',
+  ParentLink: 'ParentLink',
+  Spouse: 'Spouse'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -191,6 +195,52 @@ export const DocumentScalarFieldEnum = {
 } as const
 
 export type DocumentScalarFieldEnum = (typeof DocumentScalarFieldEnum)[keyof typeof DocumentScalarFieldEnum]
+
+
+export const FamilyScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  name: 'name',
+  color: 'color',
+  createdAt: 'createdAt'
+} as const
+
+export type FamilyScalarFieldEnum = (typeof FamilyScalarFieldEnum)[keyof typeof FamilyScalarFieldEnum]
+
+
+export const PersonScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  name: 'name',
+  gender: 'gender',
+  title: 'title',
+  born: 'born',
+  died: 'died',
+  description: 'description',
+  imageId: 'imageId',
+  familyId: 'familyId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PersonScalarFieldEnum = (typeof PersonScalarFieldEnum)[keyof typeof PersonScalarFieldEnum]
+
+
+export const ParentLinkScalarFieldEnum = {
+  childId: 'childId',
+  parentId: 'parentId'
+} as const
+
+export type ParentLinkScalarFieldEnum = (typeof ParentLinkScalarFieldEnum)[keyof typeof ParentLinkScalarFieldEnum]
+
+
+export const SpouseScalarFieldEnum = {
+  aId: 'aId',
+  bId: 'bId',
+  createdAt: 'createdAt'
+} as const
+
+export type SpouseScalarFieldEnum = (typeof SpouseScalarFieldEnum)[keyof typeof SpouseScalarFieldEnum]
 
 
 export const SortOrder = {

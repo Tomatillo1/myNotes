@@ -5,6 +5,7 @@
 	import {
 		createImageDoc,
 		createTextDoc,
+		createTreeDoc,
 		importFiles,
 		type ImportResult
 	} from '$lib/documents-client';
@@ -67,8 +68,24 @@
 		}
 	}
 
+	async function newTree() {
+		busy = 'Création…';
+		try {
+			const d = await createTreeDoc(folderId);
+			busy = null;
+			mode = null;
+			onclose();
+			// eslint-disable-next-line svelte/no-navigation-without-resolve -- chemin résolu + paramètre
+			await goto(resolve(`/dossiers/${folderId}/${d.id}`) + '?nouveau=1');
+		} catch (x) {
+			busy = null;
+			showToast({ tone: 'error', title: (x as Error).message });
+		}
+	}
+
 	function choose(t: DocType) {
 		if (t === 'TEXTE') newText();
+		else if (t === 'ARBRE') newTree();
 		else if (t === 'IMAGE') mode = 'image';
 	}
 

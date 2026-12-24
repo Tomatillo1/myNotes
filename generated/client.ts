@@ -84,3 +84,23 @@ export type FolderTag = Prisma.FolderTagModel
  * 
  */
 export type Document = Prisma.DocumentModel
+/**
+ * Model Family
+ * Famille / dynastie d'un document Arbre (bande de couleur des cartes + légende)
+ */
+export type Family = Prisma.FamilyModel
+/**
+ * Model Person
+ * Personne d'un document Arbre
+ */
+export type Person = Prisma.PersonModel
+/**
+ * Model ParentLink
+ * Lien parent → enfant (2 parents au plus par personne)
+ */
+export type ParentLink = Prisma.ParentLinkModel
+/**
+ * Model Spouse
+ * Couple (aId < bId) ; `createdAt` donne l'ordre des mariages
+ */
+export type Spouse = Prisma.SpouseModel

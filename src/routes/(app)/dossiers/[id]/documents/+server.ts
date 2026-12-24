@@ -1,10 +1,10 @@
 import { error } from '@sveltejs/kit';
 import { body, run } from '$lib/server/http';
-import { createImage, createText } from '$lib/server/services/documents';
+import { createImage, createText, createTree } from '$lib/server/services/documents';
 import { cuidSchema, newDocSchema } from '$lib/server/validation';
 import type { RequestHandler } from './$types';
 
-/** Nouveau document Texte ou Image dans ce dossier. Renvoie { result: DocSummary }. */
+/** Nouveau document Texte, Image ou Arbre dans ce dossier. Renvoie { result: DocSummary }. */
 export const POST: RequestHandler = async ({ params, request, locals }) => {
 	if (!cuidSchema.safeParse(params.id).success) error(404, 'Dossier introuvable');
 	const d = await body(request, newDocSchema);
@@ -12,6 +12,8 @@ export const POST: RequestHandler = async ({ params, request, locals }) => {
 	return run(() =>
 		d.type === 'TEXTE'
 			? createText(userId, params.id, { title: d.title, html: d.html })
-			: createImage(userId, params.id, d.imageId, d.title, d.caption)
+			: d.type === 'ARBRE'
+				? createTree(userId, params.id, d.title)
+				: createImage(userId, params.id, d.imageId, d.title, d.caption)
 	);
 };

@@ -3962,3 +3962,570 @@
 		overscroll-behavior: contain;
 	}
 }
+
+@layer components {
+	/* ---- Arbre généalogique (maquette 4) */
+	:root {
+		--tree-none: #9aa3ad;
+	}
+	.doc-page.is-tree {
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		padding-bottom: 0;
+	}
+	.pill-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		height: 36px;
+		padding: 0 14px;
+		border: 0;
+		border-radius: 999px;
+		background: var(--surface);
+		color: var(--text);
+		font: inherit;
+		font-size: 14px;
+		font-weight: 500;
+		cursor: pointer;
+	}
+	.pill-btn .ico {
+		width: 16px;
+		height: 16px;
+	}
+	.fam-btn {
+		margin-left: auto;
+	}
+	.tree-wrap {
+		position: relative;
+		flex: 1;
+		min-height: 320px;
+		margin: 8px -16px 0;
+		overflow: hidden;
+		background-color: var(--bg);
+		background-image: radial-gradient(var(--border) 1.2px, transparent 1.2px);
+		background-size: 22px 22px;
+		border-top: 1px solid var(--border);
+	}
+	.tree-canvas.f3 {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		background: transparent;
+		color: var(--text);
+		font-family: var(--font);
+		touch-action: none;
+	}
+	.tree-canvas.f3 .link {
+		stroke: var(--border-strong);
+		stroke-width: 1.5px;
+	}
+	/* La carte family-chart prend la largeur de sa carte myNotes (sinon décalée vers la gauche) */
+	.tree-canvas.f3 div.card {
+		width: max-content;
+		cursor: pointer;
+	}
+	.tc,
+	.tc * {
+		font-family: var(--font);
+	}
+	.tc {
+		position: relative;
+		width: 138px;
+		min-height: 118px;
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 3px;
+		padding: 16px 10px 12px;
+		border-radius: 14px;
+		background: var(--card-bg, var(--bg));
+		border: 1px solid var(--border);
+		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+		text-align: center;
+		overflow: visible;
+	}
+	.tc-band {
+		position: absolute;
+		top: -1px;
+		left: 10px;
+		right: 10px;
+		height: 5px;
+		border-radius: 0 0 4px 4px;
+		background: var(--fam);
+	}
+	.tc-av {
+		width: 42px;
+		height: 42px;
+		border-radius: 50%;
+		overflow: hidden;
+		display: grid;
+		place-items: center;
+		background: color-mix(in srgb, var(--fam) 16%, var(--bg));
+		color: var(--fam);
+		font-weight: 700;
+		font-size: 14px;
+		margin-bottom: 4px;
+	}
+	.tc-av img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.tc-name {
+		font-size: 14px;
+		font-weight: 600;
+		line-height: 1.2;
+		color: var(--text);
+		overflow-wrap: anywhere;
+	}
+	.tc-sub {
+		font-size: 12px;
+		line-height: 1.25;
+		color: var(--text-muted);
+		overflow-wrap: anywhere;
+	}
+	.tc.main {
+		border: 2.5px solid var(--text);
+		padding: 15px 9px 11px;
+	}
+	.tc-plus {
+		position: absolute;
+		top: -14px;
+		right: -14px;
+		width: 34px;
+		height: 34px;
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+		background: var(--text);
+		color: var(--bg);
+		font-size: 24px;
+		font-weight: 400;
+		line-height: 1;
+		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+	}
+	.tree-tools {
+		position: absolute;
+		left: 16px;
+		bottom: calc(16px + env(safe-area-inset-bottom));
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		z-index: 2;
+	}
+	.tree-tool {
+		width: 48px;
+		height: 48px;
+		display: grid;
+		place-items: center;
+		border: 1px solid var(--border);
+		border-radius: 14px;
+		background: var(--bg);
+		color: var(--text);
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+		cursor: pointer;
+	}
+	.tree-tool .ico {
+		width: 22px;
+		height: 22px;
+	}
+	.tree-legend {
+		position: absolute;
+		left: 76px;
+		right: 16px;
+		bottom: calc(16px + env(safe-area-inset-bottom));
+		z-index: 2;
+		padding: 10px 14px 12px;
+		border: 1px solid var(--border);
+		border-radius: 14px;
+		background: var(--bg);
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+	}
+	.tree-legend.closed {
+		left: auto;
+		padding-bottom: 10px;
+	}
+	.tl-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		width: 100%;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--text-muted);
+		font: inherit;
+		font-size: 12px;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		cursor: pointer;
+	}
+	.tl-head .ico {
+		width: 14px;
+		height: 14px;
+		transform: rotate(90deg);
+		transition: transform 0.2s;
+	}
+	.tree-legend.closed .tl-head .ico {
+		transform: rotate(-90deg);
+	}
+	.tl-items {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 14px;
+		margin-top: 8px;
+		font-size: 14px;
+	}
+	.tl-items span {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+	}
+	.tl-items i,
+	.fam-chip i {
+		width: 12px;
+		height: 12px;
+		border-radius: 3px;
+		flex: none;
+	}
+	.tree-hint {
+		position: absolute;
+		top: 8px;
+		left: 0;
+		right: 0;
+		margin: 0;
+		text-align: center;
+		font-size: 12px;
+		color: var(--text-muted);
+		pointer-events: none;
+	}
+	.tree-empty {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 10px;
+		padding: 24px 12px 60px;
+		text-align: center;
+	}
+	.tree-empty h2 {
+		margin: 0;
+		font-family: var(--font-serif);
+		font-size: 26px;
+		font-weight: 400;
+	}
+	.tree-empty p {
+		max-width: 300px;
+		margin: 0 0 8px;
+		color: var(--text-muted);
+	}
+	.te-ico {
+		width: 64px;
+		height: 64px;
+		display: grid;
+		place-items: center;
+		border-radius: 18px;
+		background: #3f8a8c;
+		color: #fff;
+	}
+	.te-ico .ico {
+		width: 32px;
+		height: 32px;
+	}
+	.tree-empty .btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	/* Formulaire personne */
+	.seg-2 {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 4px;
+		padding: 4px;
+		margin: 4px 0 12px;
+		border-radius: 12px;
+		background: var(--surface);
+	}
+	.seg-2 button {
+		height: 38px;
+		border: 0;
+		border-radius: 9px;
+		background: transparent;
+		color: var(--text-muted);
+		font: inherit;
+		font-weight: 500;
+		cursor: pointer;
+	}
+	.seg-2 button.on {
+		background: var(--bg);
+		color: var(--text);
+		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+	}
+	.person-form {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+	.pf-label {
+		margin-top: 8px;
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--text-muted);
+	}
+	.pf-label small {
+		font-weight: 400;
+	}
+	.pf-dates {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 10px;
+	}
+	.pf-dates > div {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		min-width: 0;
+	}
+	.pf-desc {
+		resize: vertical;
+		min-height: 80px;
+		font: inherit;
+	}
+	.fam-chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.fam-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		height: 34px;
+		padding: 0 12px;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		background: var(--bg);
+		color: var(--text);
+		font: inherit;
+		font-size: 14px;
+		cursor: pointer;
+	}
+	.fam-chip.on {
+		border-color: var(--text);
+		box-shadow: inset 0 0 0 1px var(--text);
+	}
+	.fam-chip.dashed {
+		border-style: dashed;
+		color: var(--text-muted);
+	}
+	.fam-chip .ico {
+		width: 14px;
+		height: 14px;
+	}
+	.pf-photo {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 10px;
+	}
+	.pf-photo img {
+		width: 56px;
+		height: 56px;
+		border-radius: 50%;
+		object-fit: cover;
+	}
+	.pf-links {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+	.pf-link {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		padding: 6px 0 6px 2px;
+		border-bottom: 1px solid var(--border);
+	}
+	.pf-link small {
+		color: var(--text-muted);
+		margin-right: 4px;
+	}
+	.pf-delete {
+		display: block;
+		margin: 14px auto 0;
+	}
+	.pick-list {
+		display: flex;
+		flex-direction: column;
+		margin-top: 8px;
+		max-height: 46vh;
+		overflow-y: auto;
+	}
+	.pick-row {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 10px 4px;
+		border: 0;
+		border-bottom: 1px solid var(--border);
+		background: none;
+		color: var(--text);
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+	}
+	.pick-row:disabled {
+		opacity: 0.5;
+		cursor: default;
+	}
+	.pick-row.on {
+		background: var(--surface);
+	}
+	.pick-row .ico {
+		width: 18px;
+		height: 18px;
+		margin-left: auto;
+	}
+	.pick-av,
+	.pi-av {
+		flex: none;
+		width: 36px;
+		height: 36px;
+		border-radius: 50%;
+		display: grid;
+		place-items: center;
+		overflow: hidden;
+		background: color-mix(in srgb, var(--fam) 16%, var(--bg));
+		color: var(--fam);
+		font-weight: 700;
+		font-size: 13px;
+	}
+	.pick-txt {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+	.pick-txt small {
+		color: var(--text-muted);
+		font-size: 13px;
+	}
+	.rel-grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 10px;
+		margin-top: 6px;
+	}
+	.rel-btn {
+		height: 52px;
+		border: 1px solid var(--border);
+		border-radius: 14px;
+		background: var(--bg);
+		color: var(--text);
+		font: inherit;
+		font-size: 16px;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.rel-btn:disabled {
+		opacity: 0.4;
+		cursor: default;
+	}
+
+	/* Fiche personne */
+	.pi-head {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+		margin: 6px 0 12px;
+	}
+	.pi-head .pi-av {
+		width: 76px;
+		height: 76px;
+		font-size: 26px;
+		border: 2.5px solid var(--fam);
+	}
+	.pi-av img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.pi-name {
+		margin: 0;
+		font-family: var(--font-serif);
+		font-size: 28px;
+		font-weight: 400;
+		line-height: 1.1;
+	}
+	.pi-line {
+		margin: 4px 0 0;
+		color: var(--text-muted);
+		font-size: 14px;
+	}
+	.pi-line b {
+		color: var(--fam);
+		font-weight: 600;
+	}
+	.pi-desc {
+		margin: 0 0 12px;
+		font-size: 16px;
+		line-height: 1.45;
+		white-space: pre-line;
+	}
+	.pi-rel {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		margin: 0;
+	}
+	.pi-rel dt,
+	.pi-rel dd {
+		margin: 0;
+		padding: 10px 0;
+		border-top: 1px solid var(--border);
+	}
+	.pi-rel dt {
+		padding-right: 14px;
+		color: var(--text-muted);
+	}
+	.pi-rel .link-btn {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--link);
+		font: inherit;
+		font-weight: 500;
+		text-align: left;
+		cursor: pointer;
+	}
+	.pi-note {
+		margin: 6px 0 0;
+		font-size: 13px;
+		color: var(--text-muted);
+	}
+	.pi-actions {
+		grid-template-columns: auto 1fr;
+		display: grid;
+		gap: 10px;
+	}
+	.pi-actions .btn {
+		white-space: nowrap;
+		padding-inline: 16px;
+	}
+	.doc-page.is-tree .save-state:not(.warn) {
+		display: none;
+	}
+	.sheet-actions .btn .ico {
+		width: 16px;
+		height: 16px;
+		margin-right: 6px;
+		vertical-align: -2px;
+	}
+}

@@ -13,6 +13,7 @@
 	import Sheet from '$lib/components/Sheet.svelte';
 	import TextEditor, { type EditorApi } from '$lib/components/TextEditor.svelte';
 	import ZoomView from '$lib/components/ZoomView.svelte';
+	import TreeDoc from '$lib/components/tree/TreeDoc.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -31,6 +32,7 @@
 	/** Texte reconnu, à relire / corriger avant de l'ajouter. */
 	let review = $state<{ text: string; photo: string } | null>(null);
 	let reviewZoom = $state(false);
+	let familiesOpen = $state(false);
 	let editorApi: EditorApi | null = null;
 
 	onMount(() => {
@@ -130,6 +132,11 @@
 			aria-live="polite"
 			>{#if save.state === 'saved'}<Icon name="check" />{/if}{STATUS[save.state]}</span
 		>
+		{#if doc.type === 'ARBRE'}
+			<button type="button" class="pill-btn fam-btn" onclick={() => (familiesOpen = true)}
+				><Icon name="palette" />Familles</button
+			>
+		{/if}
 		<button
 			type="button"
 			class="round-btn"
@@ -162,7 +169,11 @@
 	></textarea>
 {/snippet}
 
-<main class="content doc-page" class:is-text={doc.type === 'TEXTE'}>
+<main
+	class="content doc-page"
+	class:is-text={doc.type === 'TEXTE'}
+	class:is-tree={doc.type === 'ARBRE'}
+>
 	{#if doc.type === 'TEXTE'}
 		<TextEditor
 			content={doc.content}
@@ -181,6 +192,10 @@
 			hidden
 			onchange={scanned}
 		/>
+	{:else if doc.type === 'ARBRE' && data.tree}
+		{@render docBar()}
+		{@render docTitle()}
+		<TreeDoc docId={doc.id} initial={data.tree} bind:familiesOpen />
 	{:else if doc.type === 'IMAGE'}
 		{@render docBar()}
 		{@render docTitle()}

@@ -18,8 +18,7 @@ export const DOC_TYPES = {
 		label: 'Arbre généalogique',
 		icon: 'doc-arbre',
 		color: '#3f8a8c',
-		hint: 'Une famille, dessinée toute seule',
-		step: 3
+		hint: 'Une famille, dessinée toute seule'
 	},
 	RELATIONS: {
 		label: 'Relations',

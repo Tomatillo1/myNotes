@@ -34,26 +34,57 @@ export async function scanText(
 	}
 }
 
-type Block = {
-	paragraphs: { lines: { text: string; confidence: number }[] }[];
-};
+type Word = { text: string; confidence: number };
+type Line = { text: string; confidence: number; words?: Word[] };
+type Block = { paragraphs: { lines: Line[] }[] };
+
+/** Mot fait seulement de ponctuation / traits parasites (bord de photo, ombre, puce mal lue). */
+const JUNK = /^[^\p{L}\p{N}«»“”"([—–€$%]+$/u;
+/** Puce « • » lue comme une lettre seule devant une majuscule. */
+const BULLET = /^[eoO•»*°·◦▪-]$/;
 
 /**
- * Garde les lignes lues avec assez de confiance (≥ 60 %) : les bouts de photo qui ne sont pas du
- * texte (bord de l'écran, ligne coupée en haut, reflets) donnent des lignes de charabia peu sûres.
+ * Garde les lignes fiables et les nettoie. Une ligne est gardée si Tesseract en est sûr (≥ 60 %)
+ * OU si la moitié de ses mots le sont (≥ 45 %) : une puce mal lue ou un « | » au bord faisait
+ * chuter la note de lignes parfaitement lues (photo du guide : 6 lignes perdues sur 12).
+ * Le charabia (bord d'écran, ligne coupée, reflets) n'a presque aucun mot sûr : il reste écarté.
+ * Puis : ponctuation parasite retirée aux bouts, puces rendues en « • ».
  * Lignes séparées par un retour, paragraphes par une ligne vide (comme le texte de Tesseract).
  */
-export function confidentText(blocks: Block[], min = 60): string {
+export function confidentText(blocks: Block[], min = 60, wordMin = 45): string {
 	return blocks
 		.flatMap((b) => b.paragraphs)
 		.map((p) =>
 			p.lines
-				.filter((l) => l.confidence >= min)
-				.map((l) => l.text.trim())
+				.map((l) => lineText(l, min, wordMin))
+				.filter(Boolean)
 				.join('\n')
 		)
 		.filter(Boolean)
 		.join('\n\n');
+}
+
+function lineText(l: Line, min: number, wordMin: number): string {
+	const words = l.words?.filter((w) => w.text.trim());
+	if (!words?.length) return l.confidence >= min ? l.text.trim() : '';
+	const sure = words.filter((w) => w.confidence >= wordMin).length / words.length;
+	if (l.confidence < min && sure < 0.5) return '';
+	const ws = [...words];
+	const last = () => ws[ws.length - 1];
+	while (
+		ws.length &&
+		(JUNK.test(last().text) || (last().text.length === 1 && last().confidence < 60))
+	)
+		ws.pop();
+	let bullet = false;
+	while (ws.length > 1) {
+		const t = ws[0].text;
+		if (BULLET.test(t) && /^\p{Lu}/u.test(ws[1].text)) bullet = true;
+		else if (!JUNK.test(t)) break;
+		ws.shift();
+	}
+	if (!ws.length || (ws.length === 1 && JUNK.test(ws[0].text))) return '';
+	return (bullet ? '• ' : '') + ws.map((w) => w.text.trim()).join(' ');
 }
 
 /**
@@ -129,6 +160,8 @@ export function tidy(raw: string): string {
 	return (
 		raw
 			.replace(/\r/g, '')
+			// Une puce commence toujours un nouveau paragraphe
+			.replace(/\s*\n\s*(?=• )/g, '\n\n')
 			.split(/\n\s*\n/)
 			.map((p) =>
 				p
@@ -141,7 +174,8 @@ export function tidy(raw: string): string {
 			// Lignes espacées lues comme des paragraphes : on recolle tant que la phrase n'est pas finie
 			.reduce<string[]>((acc, p) => {
 				const prev = acc.at(-1);
-				if (prev && !/[.!?:;»"”…)]$/.test(prev)) acc[acc.length - 1] = `${prev} ${p}`;
+				if (prev && !p.startsWith('• ') && !/[.!?:;»"”…)]$/.test(prev))
+					acc[acc.length - 1] = `${prev} ${p}`;
 				else acc.push(p);
 				return acc;
 			}, [])

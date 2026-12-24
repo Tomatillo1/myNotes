@@ -29,4 +29,38 @@ describe('confidentText', () => {
 			])
 		).toBe('Les citoyens souverains\nsont une mouvance\n\nEn termes français');
 	});
+	it('garde une ligne bien lue malgré une puce ou un bord parasite ; puces rendues en •', () => {
+		const w = (t: string) =>
+			t.split(' ').map((x) => {
+				const [text, c] = x.split('/');
+				return { text, confidence: Number(c) };
+			});
+		const l = (t: string, confidence: number) => ({
+			words: w(t),
+			confidence,
+			text: w(t)
+				.map((x) => x.text)
+				.join(' ')
+		});
+		const out = confidentText([
+			{
+				paragraphs: [
+					{
+						lines: [
+							l('a/39 tt/43 ris/51 ir/48 1/20 0/26 D/37', 38),
+							l('e/22 Des/96 suggestions/93 d’itinéraires/87', 74),
+							l('./0 votre/47 séjour/96 3/52', 33),
+							l('au/0 meilleur/16 rapport/94 qualité-prix/95 ;/61', 51)
+						]
+					}
+				]
+			}
+		]);
+		expect(out).toBe(
+			'• Des suggestions d’itinéraires\nvotre séjour\nau meilleur rapport qualité-prix'
+		);
+		expect(tidy('Titre\n• Un point\nqui continue\n• Deux')).toBe(
+			'Titre\n\n• Un point qui continue\n\n• Deux'
+		);
+	});
 });

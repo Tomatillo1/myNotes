@@ -26,7 +26,16 @@
 	let editing = $state<FolderSummary | null>(null);
 	let more = $state(false);
 	let docMenu = $state<DocSummary | null>(null);
-	let newDoc = $state<{ start: 'texte' | 'image' | 'import' | null } | null>(null);
+	// Page vide : un bouton par type déjà disponible (Carte : étape 5)
+	const EMPTY_TYPES = [
+		{ start: 'texte', type: 'TEXTE', label: 'Texte' },
+		{ start: 'image', type: 'IMAGE', label: 'Image' },
+		{ start: 'arbre', type: 'ARBRE', label: 'Arbre' },
+		{ start: 'relations', type: 'RELATIONS', label: 'Relations' }
+	] as const;
+	let newDoc = $state<{
+		start: 'texte' | 'image' | 'import' | 'arbre' | 'relations' | null;
+	} | null>(null);
 	const docs = $derived(data.documents);
 	const NEXT_SORT: Record<DocSort, DocSort> = { recents: 'az', az: 'type', type: 'recents' };
 
@@ -118,16 +127,13 @@
 			<div class="doc-empty">
 				<h2>Ajoute ton premier document</h2>
 				<div class="doc-empty-btns">
-					<button type="button" class="doc-type-btn" onclick={() => (newDoc = { start: 'texte' })}
-						><span class="dt" style:background={DOC_TYPES.TEXTE.color}
-							><Icon name="doc-texte" /></span
-						>Texte</button
-					>
-					<button type="button" class="doc-type-btn" onclick={() => (newDoc = { start: 'image' })}
-						><span class="dt" style:background={DOC_TYPES.IMAGE.color}
-							><Icon name="doc-image" /></span
-						>Image</button
-					>
+					{#each EMPTY_TYPES as t (t.start)}
+						<button type="button" class="doc-type-btn" onclick={() => (newDoc = { start: t.start })}
+							><span class="dt" style:background={DOC_TYPES[t.type].color}
+								><Icon name={DOC_TYPES[t.type].icon} /></span
+							>{t.label}</button
+						>
+					{/each}
 				</div>
 				<button type="button" class="link-btn" onclick={() => (newDoc = { start: 'import' })}
 					><Icon name="upload" />Importer un fichier (Word, texte)</button

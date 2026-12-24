@@ -6,7 +6,7 @@
 	import { createAutosave, readDraft } from '$lib/autosave.svelte';
 	import { navMemory } from '$lib/nav-memory.svelte';
 	import { portal } from '$lib/portal';
-	import { scanText, type Quad } from '$lib/ocr';
+	import { scanText, warmOcr, type Quad } from '$lib/ocr';
 	import CropSheet from '$lib/components/CropSheet.svelte';
 	import { showToast } from '$lib/toast.svelte';
 	import DocMenu from '$lib/components/DocMenu.svelte';
@@ -78,7 +78,9 @@
 		const input = e.currentTarget as HTMLInputElement;
 		const file = input.files?.[0];
 		input.value = '';
-		if (file) cropFile = file;
+		if (!file) return;
+		cropFile = file;
+		warmOcr();
 	}
 
 	async function readCropped(quad: Quad) {

@@ -8,6 +8,53 @@ import { loadImage, releaseImage } from '$lib/photo';
 /** Coins du cadre choisi sur la photo (haut-gauche, haut-droit, bas-droit, bas-gauche), de 0 à 1. */
 export type Quad = [number, number][];
 
+type OcrWorker = Awaited<ReturnType<typeof import('tesseract.js').createWorker>>;
+
+// Moteur gardé prêt entre deux scans (le démarrer coûtait ~1 s à chaque fois), libéré après
+// 2 minutes sans scan. Il est lancé dès l'ouverture du cadrage : prêt quand on touche « Lire ».
+let workerP: Promise<OcrWorker> | null = null;
+let idle: ReturnType<typeof setTimeout> | undefined;
+let progress: ((p: number, step: string) => void) | undefined;
+
+function getWorker(): Promise<OcrWorker> {
+	clearTimeout(idle);
+	workerP ??= (async () => {
+		const { createWorker, OEM } = await import('tesseract.js');
+		const base = `${location.origin}/ocr`;
+		return createWorker('fra', OEM.LSTM_ONLY, {
+			workerPath: `${base}/worker.min.js`,
+			corePath: base,
+			langPath: base,
+			gzip: false,
+			logger: (m) => {
+				if (!progress) return;
+				if (m.status === 'recognizing text') progress(m.progress, 'Lecture du texte…');
+				else progress(0, 'Préparation (la première fois, ~6 Mo)…');
+			}
+		});
+	})().catch((e) => {
+		workerP = null;
+		throw e;
+	});
+	return workerP;
+}
+
+function releaseLater() {
+	clearTimeout(idle);
+	idle = setTimeout(() => {
+		const w = workerP;
+		workerP = null;
+		void w?.then((x) => x.terminate()).catch(() => {});
+	}, 120_000);
+}
+
+/** Démarre le moteur en avance (ouverture du cadrage) ; sans effet s'il tourne déjà. */
+export function warmOcr() {
+	getWorker()
+		.then(releaseLater)
+		.catch(() => {});
+}
+
 /**
  * Photo → texte reconnu (paragraphes séparés par une ligne vide). Avec `quad`, seule la zone
  * encadrée est lue, redressée (photo prise de biais = page remise à plat).
@@ -17,27 +64,22 @@ export async function scanText(
 	onprogress?: (p: number, step: string) => void,
 	quad?: Quad
 ): Promise<string> {
-	const { createWorker, OEM } = await import('tesseract.js');
-	const base = `${location.origin}/ocr`;
-	const worker = await createWorker('fra', OEM.LSTM_ONLY, {
-		workerPath: `${base}/worker.min.js`,
-		corePath: base,
-		langPath: base,
-		gzip: false,
-		logger: (m) => {
-			if (!onprogress) return;
-			if (m.status === 'recognizing text') onprogress(m.progress, 'Lecture du texte…');
-			else onprogress(0, 'Préparation (la première fois, ~6 Mo)…');
-		}
-	});
+	progress = onprogress;
 	try {
-		const img = await prepare(file, quad);
+		const [worker, img] = await Promise.all([getWorker(), prepare(file, quad)]);
 		const { data } = await worker.recognize(img, {}, { text: true, blocks: true });
 		const sure = data.blocks ? confidentText(data.blocks) : '';
 		// Rien d'assez sûr : on rend quand même ce qui a été lu (la relecture permet de corriger)
 		return tidy(sure.trim() ? sure : data.text);
+	} catch (e) {
+		// Moteur dans un état inconnu : on repartira d'un neuf
+		const w = workerP;
+		workerP = null;
+		void w?.then((x) => x.terminate()).catch(() => {});
+		throw e;
 	} finally {
-		await worker.terminate();
+		progress = undefined;
+		if (workerP) releaseLater();
 	}
 }
 

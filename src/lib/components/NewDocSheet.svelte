@@ -26,7 +26,7 @@
 		open: boolean;
 		folderId: string;
 		onclose: () => void;
-		start?: 'texte' | 'image' | 'import' | null;
+		start?: 'texte' | 'image' | 'import' | 'arbre' | 'relations' | null;
 	};
 	let { open, folderId, onclose, start = null }: Props = $props();
 
@@ -40,6 +40,8 @@
 	$effect(() => {
 		if (!open) return;
 		if (start === 'texte') newText();
+		else if (start === 'arbre') newTree();
+		else if (start === 'relations') newTree('RELATIONS');
 		else mode = start === 'image' ? 'image' : start === 'import' ? null : 'types';
 	});
 	$effect(() => {

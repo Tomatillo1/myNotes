@@ -6,8 +6,8 @@ let client: Resend | null = null;
 /** Envoie l'email de réinitialisation. Sans RESEND_API_KEY (dev), le lien est affiché dans la console. */
 export async function sendResetEmail(to: string, link: string): Promise<void> {
 	const subject = 'Réinitialise ton mot de passe myNotes';
-	const text = `Bonjour,\n\nPour choisir un nouveau mot de passe, ouvre ce lien (valable 30 minutes) :\n${link}\n\nSi tu n'es pas à l'origine de cette demande, ignore cet email.\n\n— myBooks`;
-	const html = `<p>Bonjour,</p><p>Pour choisir un nouveau mot de passe, clique sur le lien ci-dessous (valable 30&nbsp;minutes)&nbsp;:</p><p><a href="${escapeHtml(link)}">Réinitialiser mon mot de passe</a></p><p>Si tu n'es pas à l'origine de cette demande, ignore cet email.</p><p>— myBooks</p>`;
+	const text = `Bonjour,\n\nPour choisir un nouveau mot de passe, ouvre ce lien (valable 30 minutes) :\n${link}\n\nSi tu n'es pas à l'origine de cette demande, ignore cet email.\n\n— myNotes`;
+	const html = `<p>Bonjour,</p><p>Pour choisir un nouveau mot de passe, clique sur le lien ci-dessous (valable 30&nbsp;minutes)&nbsp;:</p><p><a href="${escapeHtml(link)}">Réinitialiser mon mot de passe</a></p><p>Si tu n'es pas à l'origine de cette demande, ignore cet email.</p><p>— myNotes</p>`;
 
 	if (!env.RESEND_API_KEY) {
 		console.info(`[email:dev] Réinitialisation pour ${to} → ${link}`);

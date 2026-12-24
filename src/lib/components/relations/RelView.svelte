@@ -209,6 +209,7 @@
 
 	function down(e: PointerEvent, id: string) {
 		if (press) return;
+		dragged = false;
 		const n = graph.nodes.find((x) => x.id === id);
 		if (!n) return;
 		(e.currentTarget as Element).setPointerCapture(e.pointerId);
@@ -229,11 +230,18 @@
 		if (p.moved && dragPos) {
 			const m = { id: p.id, x: Math.round(dragPos.x), y: Math.round(dragPos.y) };
 			onmoved([m]);
-			dragPos = null;
-		} else {
-			dragPos = null;
-			if (e.type === 'pointerup') onopen(p.id);
+			dragged = true;
 		}
+		dragPos = null;
+	}
+	/**
+	 * La fiche s'ouvre au « clic », pas au relâchement du doigt : le téléphone envoie le clic juste
+	 * après, et il tombait sur le fond de la fiche à peine ouverte (→ elle se refermait).
+	 */
+	let dragged = false;
+	function tap(id: string) {
+		if (dragged) dragged = false;
+		else onopen(id);
 	}
 </script>
 
@@ -304,6 +312,7 @@
 		{/each}
 		{#each graph.nodes as n (n.id)}
 			{@const p = pos(n.id)}
+			<!-- svelte-ignore a11y_click_events_have_key_events -->
 			<g
 				class="rn"
 				class:sel={selected === n.id}
@@ -314,6 +323,7 @@
 				tabindex="-1"
 				aria-label={n.name}
 				data-id={n.id}
+				onclick={() => tap(n.id)}
 				onpointerdown={(e) => down(e, n.id)}
 				onpointermove={move}
 				onpointerup={up}

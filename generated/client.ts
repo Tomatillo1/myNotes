@@ -55,6 +55,11 @@ export type Session = Prisma.SessionModel
  */
 export type PasswordResetToken = Prisma.PasswordResetTokenModel
 /**
+ * Model ApiKey
+ * 
+ */
+export type ApiKey = Prisma.ApiKeyModel
+/**
  * Model RateLimit
  * 
  */

@@ -141,7 +141,7 @@ export async function deleteFolder(userId: string, id: string) {
 		data: { deletedAt: new Date() }
 	});
 	if (!r.count) throw new DomainError(404, 'Dossier introuvable');
-	void purgeDeleted().catch(() => {});
+	await purgeDeleted().catch(() => {}); // attendu : Vercel gèle ce qui tourne après la réponse
 }
 
 /** Tous mes dossiers (nom seulement) : choix du dossier de destination quand on déplace un document. */

@@ -240,3 +240,13 @@ export const pinSchema = z.object({
 });
 export const pinPatchSchema = pinSchema.partial();
 export const placeQuerySchema = z.string().trim().min(2).max(120);
+
+// ---- Clés API
+export const apiKeySchema = z.object({
+	name: z.string().trim().min(1, 'Donne un nom à la clé').max(40, '40 caractères maximum')
+});
+export const appendSchema = z.object({ html: z.string().min(1).max(300_000, 'Texte trop long') });
+/** API : remplacer un texte demande la version lue (`updatedAt`), pour ne rien écraser. */
+export const apiDocPatchSchema = docPatchSchema.and(
+	z.object({ version: z.iso.datetime().optional() })
+);

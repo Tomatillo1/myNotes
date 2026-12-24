@@ -4,6 +4,7 @@
 	import { resolve } from '$app/paths';
 	import { showToast } from '$lib/toast.svelte';
 	import { applyTheme, type ThemeName } from '$lib/theme';
+	import ApiKeys from '$lib/components/ApiKeys.svelte';
 	import Avatar from '$lib/components/Avatar.svelte';
 	import Field from '$lib/components/Field.svelte';
 	import Icon from '$lib/components/Icon.svelte';
@@ -141,17 +142,7 @@
 		>
 	</div>
 
-	<div class="set-label">Clé API</div>
-	<div class="api-card">
-		<p>
-			Génère une clé API pour connecter un assistant IA ou un autre outil à tes notes. Si tu n’en as
-			pas l’usage, ignore cette partie.
-		</p>
-		<button class="btn btn-secondary" type="button" disabled
-			><Icon name="key" />Générer une clé API</button
-		>
-		<p class="soon"><Icon name="clock" />Arrive à l’étape 6.</p>
-	</div>
+	<ApiKeys keys={data.keys} />
 
 	<button class="danger-link" type="button" onclick={() => ((deletePwd = ''), (sheet = 'delete'))}
 		>Supprimer mon compte</button

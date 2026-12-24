@@ -5,7 +5,12 @@ import { rateLimit } from '$lib/server/rate-limit';
 import { SESSION_COOKIE } from '$lib/server/auth/session';
 import { deleteAccount, removeAvatar, setAvatar } from '$lib/server/services/profile';
 import { deleteAccountSchema, formToObject } from '$lib/server/validation';
-import type { Actions } from './$types';
+import { listKeys } from '$lib/server/services/api-keys';
+import type { Actions, PageServerLoad } from './$types';
+
+export const load: PageServerLoad = async ({ locals }) => ({
+	keys: await listKeys(locals.user!.id)
+});
 
 export const actions: Actions = {
 	avatar: async ({ request, locals }) => {

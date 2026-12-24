@@ -42,6 +42,7 @@ model User {
   folders     Folder[]
   tags        Tag[]
   documents   Document[]
+  apiKeys     ApiKey[]
 }
 
 // ==============================
@@ -72,6 +73,22 @@ model PasswordResetToken {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+}
+
+// ==============================
+// CLÉS API (assistant IA, outil) : seule l'empreinte sha256 est gardée
+// ==============================
+model ApiKey {
+  id         String    @id @default(cuid())
+  userId     String
+  name       String
+  keyHash    String    @unique
+  lastUsedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 // ==============================

@@ -160,7 +160,13 @@ export type DocPatch = {
 };
 
 /** Modifie un document (enregistrement automatique pendant la frappe). */
-export async function updateDocument(userId: string, id: string, p: DocPatch) {
+export async function updateDocument(
+	userId: string,
+	id: string,
+	p: DocPatch,
+	/** API : `updatedAt` lu avant de modifier ; refusé si le document a changé depuis */
+	version?: string
+) {
 	const old = await prisma.document.findFirst({
 		where: { id, userId, deletedAt: null, folder: { deletedAt: null } },
 		select: { imageId: true, type: true, folderId: true }
@@ -180,10 +186,36 @@ export async function updateDocument(userId: string, id: string, p: DocPatch) {
 		await checkRoom(p.folderId);
 		data.folderId = p.folderId;
 	}
-	const d = await prisma.document.update({ where: { id }, data, select: { updatedAt: true } });
+	if (version !== undefined) {
+		const r = await prisma.document.updateMany({
+			where: { id, updatedAt: new Date(version) },
+			data
+		});
+		if (!r.count) throw new DomainError(409, 'Le document a changé entre-temps : relis-le');
+	}
+	const d =
+		version !== undefined
+			? await prisma.document.findUniqueOrThrow({ where: { id }, select: { updatedAt: true } })
+			: await prisma.document.update({ where: { id }, data, select: { updatedAt: true } });
 	if (data.imageId && old.imageId && old.imageId !== data.imageId)
 		await dropImage(userId, old.imageId);
 	return { updatedAt: d.updatedAt.toISOString() };
+}
+
+/** Ajoute à la fin d'un texte, en une seule écriture : ce qui est déjà là n'est pas touché. */
+export async function appendText(userId: string, id: string, html: string) {
+	const add = cleanHtml(html);
+	const plain = toPlain(add);
+	if (!plain) throw new DomainError(400, 'Rien à ajouter');
+	const n = await prisma.$executeRaw`
+		UPDATE "Document" d SET "content" = d."content" || ${add},
+			"plain" = trim(d."plain" || ' ' || ${plain}), "updatedAt" = now()
+		FROM "Folder" f
+		WHERE d."id" = ${id} AND d."userId" = ${userId} AND d."type" = 'TEXTE'
+			AND d."deletedAt" IS NULL AND f."id" = d."folderId" AND f."deletedAt" IS NULL
+			AND length(d."content") + ${add.length}::int <= 300000`;
+	if (!n) throw new DomainError(404, 'Texte introuvable, ou trop long pour y ajouter');
+	return getDocument(userId, id);
 }
 
 /** À la corbeille (30 jours) ; le toast « Annuler » ou la corbeille peuvent le remettre. */
@@ -194,5 +226,5 @@ export async function deleteDocument(userId: string, id: string) {
 	});
 	if (!r.count) throw new DomainError(404, 'Document introuvable');
 	// Ménage au passage (le cron hebdomadaire s'occupe du reste)
-	void purgeDeleted().catch(() => {});
+	await purgeDeleted().catch(() => {}); // attendu : Vercel gèle ce qui tourne après la réponse
 }

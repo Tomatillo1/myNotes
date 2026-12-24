@@ -11,6 +11,7 @@
 export type * from './models/User.ts'
 export type * from './models/Session.ts'
 export type * from './models/PasswordResetToken.ts'
+export type * from './models/ApiKey.ts'
 export type * from './models/RateLimit.ts'
 export type * from './models/Image.ts'
 export type * from './models/Folder.ts'

@@ -60,7 +60,7 @@ export async function saveImage(userId: string, file: File, kind: ImageKind) {
 		select: { id: true, width: true, height: true }
 	});
 	// Ménage : photos envoyées puis abandonnées (formulaire fermé sans enregistrer)
-	void purgeOrphans(userId).catch(() => {});
+	await purgeOrphans(userId).catch(() => {});
 	return { ...row, url: imageUrl(row.id) };
 }
 

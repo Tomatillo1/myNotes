@@ -13,7 +13,7 @@
 
 	function scroller(t: EventTarget | null): HTMLElement | null {
 		const el = t instanceof Element ? t : null;
-		if (!el || el.closest('.sheet, .overlay, input, textarea, select, .scanner, .crop'))
+		if (!el || el.closest('.sheet, .overlay, input, textarea, select, .scanner, .crop, .tree-wrap'))
 			return null;
 		return el.closest('main.content');
 	}

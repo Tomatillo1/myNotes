@@ -1788,6 +1788,7 @@ export const FolderScalarFieldEnum = {
   icon: 'icon',
   color: 'color',
   openedAt: 'openedAt',
+  deletedAt: 'deletedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

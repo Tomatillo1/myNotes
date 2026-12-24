@@ -170,6 +170,12 @@
 			</div>
 		{/if}
 	{/if}
+
+	{#if data.total > 0 || data.trash > 0}
+		<a class="trash-link" href={resolve('/corbeille')}
+			><Icon name="trash" />Corbeille{#if data.trash}<span>{data.trash}</span>{/if}</a
+		>
+	{/if}
 </main>
 
 {#if data.total > 0}

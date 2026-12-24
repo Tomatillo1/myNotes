@@ -11,7 +11,7 @@ export const PATCH: RequestHandler = async ({ params, request, locals }) => {
 	return run(() => updateDocument(locals.user!.id, params.doc, p));
 };
 
-/** Supprime un document (récupérable quelques instants avec « Annuler »). */
+/** Supprime un document (30 jours dans la corbeille). */
 export const DELETE: RequestHandler = async ({ params, locals }) => {
 	if (!cuidSchema.safeParse(params.doc).success) error(404, 'Document introuvable');
 	return run(() => deleteDocument(locals.user!.id, params.doc));

@@ -31,7 +31,7 @@ type Tx = Prisma.TransactionClient;
 
 async function ownTree(userId: string, docId: string) {
 	const d = await prisma.document.findFirst({
-		where: { id: docId, userId, type: 'ARBRE', deletedAt: null },
+		where: { id: docId, userId, type: 'ARBRE', deletedAt: null, folder: { deletedAt: null } },
 		select: { id: true }
 	});
 	if (!d) throw new DomainError(404, 'Arbre introuvable');

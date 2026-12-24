@@ -75,12 +75,13 @@ export async function ownImage(userId: string, id: string | null | undefined, ki
 /** Supprime une photo remplacée (si elle n'est plus utilisée nulle part). */
 export async function dropImage(userId: string, id: string | null | undefined) {
 	if (!id) return;
-	const [a, b, c] = await Promise.all([
+	const used = await Promise.all([
 		prisma.folder.count({ where: { imageId: id } }),
 		prisma.document.count({ where: { imageId: id } }),
-		prisma.person.count({ where: { imageId: id } })
+		prisma.person.count({ where: { imageId: id } }),
+		prisma.relNode.count({ where: { imageId: id } })
 	]);
-	if (a + b + c === 0) await prisma.image.deleteMany({ where: { id, userId } });
+	if (used.every((n) => n === 0)) await prisma.image.deleteMany({ where: { id, userId } });
 }
 
 /** Photos jamais rattachées à un dossier ou un document depuis plus de `hours` heures (formulaire abandonné). */
@@ -91,7 +92,8 @@ export async function purgeOrphans(userId: string, hours = 24) {
 		  AND i."createdAt" < now() - make_interval(hours => ${hours}::int)
 		  AND NOT EXISTS (SELECT 1 FROM "Folder" f WHERE f."imageId" = i.id)
 		  AND NOT EXISTS (SELECT 1 FROM "Document" d WHERE d."imageId" = i.id)
-		  AND NOT EXISTS (SELECT 1 FROM "Person" p WHERE p."imageId" = i.id)`;
+		  AND NOT EXISTS (SELECT 1 FROM "Person" p WHERE p."imageId" = i.id)
+		  AND NOT EXISTS (SELECT 1 FROM "RelNode" n WHERE n."imageId" = i.id)`;
 }
 
 /** Lecture : une photo n'est visible que par son auteur (pas de partage dans myNotes). */

@@ -6,6 +6,7 @@ import { Prisma } from '../../../../generated/client';
 import { prisma } from '$lib/server/prisma';
 import { DomainError, isUniqueViolation } from '$lib/server/errors';
 import { dropImage, imageUrl, ownImage } from '$lib/server/images';
+import { purgeDeleted } from '$lib/server/services/trash';
 import type { FolderSort, FolderSummary, TagSummary } from '$lib/folders';
 
 export type FolderInput = {
@@ -58,6 +59,7 @@ export async function listFolders(
 	const rows = await prisma.folder.findMany({
 		where: {
 			userId,
+			deletedAt: null,
 			AND: tagIds.map((tagId) => ({ tags: { some: { tagId } } }))
 		},
 		select: folderSelect,
@@ -72,7 +74,10 @@ export async function listFolders(
 
 /** Un dossier (le mien), et on note qu'il vient d'être ouvert (tri « Récents »). */
 export async function openFolder(userId: string, id: string): Promise<FolderSummary | null> {
-	const f = await prisma.folder.findFirst({ where: { id, userId }, select: folderSelect });
+	const f = await prisma.folder.findFirst({
+		where: { id, userId, deletedAt: null },
+		select: folderSelect
+	});
 	if (!f) return null;
 	await prisma.folder.update({ where: { id }, data: { openedAt: new Date() } });
 	return summary(f);
@@ -110,7 +115,10 @@ export async function createFolder(userId: string, d: FolderInput): Promise<Fold
 }
 
 export async function updateFolder(userId: string, id: string, d: FolderInput) {
-	const old = await prisma.folder.findFirst({ where: { id, userId }, select: { imageId: true } });
+	const old = await prisma.folder.findFirst({
+		where: { id, userId, deletedAt: null },
+		select: { imageId: true }
+	});
 	if (!old) throw new DomainError(404, 'Dossier introuvable');
 	const tagIds = await ownTags(userId, d.tagIds);
 	const imageId =
@@ -126,33 +134,38 @@ export async function updateFolder(userId: string, id: string, d: FolderInput) {
 	if (old.imageId && old.imageId !== imageId) await dropImage(userId, old.imageId);
 }
 
+/** À la corbeille (30 jours) : ses documents y partent avec lui et reviennent avec lui. */
 export async function deleteFolder(userId: string, id: string) {
-	const old = await prisma.folder.findFirst({ where: { id, userId }, select: { imageId: true } });
-	if (!old) throw new DomainError(404, 'Dossier introuvable');
-	const docImages = await prisma.document.findMany({
-		where: { folderId: id, imageId: { not: null } },
-		select: { imageId: true }
+	const r = await prisma.folder.updateMany({
+		where: { id, userId, deletedAt: null },
+		data: { deletedAt: new Date() }
 	});
-	await prisma.folder.delete({ where: { id } });
-	for (const im of [old.imageId, ...docImages.map((d) => d.imageId)]) await dropImage(userId, im);
+	if (!r.count) throw new DomainError(404, 'Dossier introuvable');
+	void purgeDeleted().catch(() => {});
 }
 
 /** Tous mes dossiers (nom seulement) : choix du dossier de destination quand on déplace un document. */
 export const folderNames = (userId: string) =>
 	prisma.folder.findMany({
-		where: { userId },
+		where: { userId, deletedAt: null },
 		select: { id: true, name: true },
 		orderBy: { name: 'asc' }
 	});
 
-export const countFolders = (userId: string) => prisma.folder.count({ where: { userId } });
+export const countFolders = (userId: string) =>
+	prisma.folder.count({ where: { userId, deletedAt: null } });
 
 // ---------------------------------------------------------------- Tags
 
 export async function listTags(userId: string): Promise<TagSummary[]> {
 	const rows = await prisma.tag.findMany({
 		where: { userId },
-		select: { id: true, name: true, color: true, _count: { select: { folders: true } } }
+		select: {
+			id: true,
+			name: true,
+			color: true,
+			_count: { select: { folders: { where: { folder: { deletedAt: null } } } } }
+		}
 	});
 	return rows
 		.map((t) => ({ id: t.id, name: t.name, color: t.color, folders: t._count.folders }))

@@ -5292,3 +5292,55 @@
 		padding: 12px 0;
 	}
 }
+
+@layer components {
+	/* ---- Corbeille */
+	.trash-link {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		width: max-content;
+		margin: 24px auto 0;
+		padding: 12px 16px;
+		color: var(--text-muted);
+		font-size: 15px;
+		text-decoration: none;
+	}
+	.trash-link .ico {
+		width: 19px;
+		height: 19px;
+	}
+	.trash-link span {
+		min-width: 22px;
+		padding: 1px 7px;
+		border-radius: 11px;
+		background: var(--night-soft);
+		font-size: 13px;
+		text-align: center;
+	}
+	.trash-note {
+		margin: 4px 0 8px;
+		color: var(--text-muted);
+		font-size: 14px;
+	}
+	.trash-row {
+		gap: 12px;
+		padding: 10px 0;
+	}
+	.trash-row .fr-text {
+		flex: 1;
+	}
+	.trash-back {
+		flex: none;
+		padding: 9px 12px;
+		border: 0;
+		border-radius: 10px;
+		background: var(--night-soft);
+		color: var(--link);
+		font: inherit;
+		font-size: 14px;
+		font-weight: 600;
+		cursor: pointer;
+	}
+}

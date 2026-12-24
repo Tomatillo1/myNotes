@@ -44,14 +44,15 @@ type Row = {
 };
 
 const DOC = Prisma.sql`d."folderId", f."name", d."id", d."title", d."type"::text`;
-const mine = (userId: string) => Prisma.sql`d."userId" = ${userId} AND d."deletedAt" IS NULL`;
+const mine = (userId: string) =>
+	Prisma.sql`d."userId" = ${userId} AND d."deletedAt" IS NULL AND f."deletedAt" IS NULL`;
 
 /** Tout ce qui se cherche. Arbre, relations, carte : le titre seul, leur contenu a ses lignes. */
 const corpus = (userId: string) => Prisma.sql`
 	SELECT 'dossier' kind, f."id" id, f."name" title, f."description" body,
 		f."id" "folderId", f."name" "folderName", NULL::text "docId", NULL::text "docTitle",
 		NULL::text "docType", f."color" color, NULL::text "imageId", f."updatedAt" at
-	FROM "Folder" f WHERE f."userId" = ${userId}
+	FROM "Folder" f WHERE f."userId" = ${userId} AND f."deletedAt" IS NULL
 	UNION ALL
 	SELECT 'document', d."id", d."title",
 		CASE d."type" WHEN 'TEXTE' THEN d."plain" WHEN 'IMAGE' THEN d."caption" ELSE '' END,

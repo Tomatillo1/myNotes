@@ -40,7 +40,7 @@ export async function deleteDocWithUndo(doc: { id: string; title: string }, afte
 	await send(`/documents/${doc.id}`, 'DELETE');
 	await (after?.() ?? invalidateAll());
 	showToast({
-		title: 'Document supprimé',
+		title: 'Document dans la corbeille',
 		sub: doc.title,
 		action: {
 			label: 'Annuler',

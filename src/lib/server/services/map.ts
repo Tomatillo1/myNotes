@@ -16,7 +16,7 @@ export type PinInput = {
 
 async function ownDoc(userId: string, docId: string) {
 	const d = await prisma.document.findFirst({
-		where: { id: docId, userId, type: 'CARTE', deletedAt: null },
+		where: { id: docId, userId, type: 'CARTE', deletedAt: null, folder: { deletedAt: null } },
 		select: { id: true }
 	});
 	if (!d) throw new DomainError(404, 'Carte introuvable');

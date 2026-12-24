@@ -1599,7 +1599,7 @@ export type $DocumentPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     imageId: string | null
     caption: string
     /**
-     * Supprimé (toast « Annuler » pendant quelques secondes) ; effacé pour de bon par le ménage
+     * Dans la corbeille depuis… ; effacé pour de bon par le ménage après 30 jours
      */
     deletedAt: Date | null
     createdAt: Date

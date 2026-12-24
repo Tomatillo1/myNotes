@@ -6,6 +6,7 @@ import { prisma } from '$lib/server/prisma';
 import { DomainError } from '$lib/server/errors';
 import { cleanHtml, toPlain } from '$lib/server/html';
 import { dropImage, imageUrl, ownImage } from '$lib/server/images';
+import { purgeDeleted } from '$lib/server/services/trash';
 import {
 	DOC_ORDER,
 	type DocDetail,
@@ -47,7 +48,7 @@ const summary = (d: Row): DocSummary => ({
 
 async function ownFolder(userId: string, folderId: string) {
 	const f = await prisma.folder.findFirst({
-		where: { id: folderId, userId },
+		where: { id: folderId, userId, deletedAt: null },
 		select: { id: true }
 	});
 	if (!f) throw new DomainError(404, 'Dossier introuvable');
@@ -70,7 +71,7 @@ export async function listDocuments(userId: string, folderId: string, sort: DocS
 
 export async function getDocument(userId: string, id: string): Promise<DocDetail | null> {
 	const d = await prisma.document.findFirst({
-		where: { id, userId, deletedAt: null },
+		where: { id, userId, deletedAt: null, folder: { deletedAt: null } },
 		select: { ...rowSelect, folderId: true, content: true }
 	});
 	if (!d) return null;
@@ -161,7 +162,7 @@ export type DocPatch = {
 /** Modifie un document (enregistrement automatique pendant la frappe). */
 export async function updateDocument(userId: string, id: string, p: DocPatch) {
 	const old = await prisma.document.findFirst({
-		where: { id, userId, deletedAt: null },
+		where: { id, userId, deletedAt: null, folder: { deletedAt: null } },
 		select: { imageId: true, type: true, folderId: true }
 	});
 	if (!old) throw new DomainError(404, 'Document introuvable');
@@ -185,33 +186,13 @@ export async function updateDocument(userId: string, id: string, p: DocPatch) {
 	return { updatedAt: d.updatedAt.toISOString() };
 }
 
-/** Suppression « douce » : le toast « Annuler » peut le remettre ; le ménage efface ensuite. */
+/** À la corbeille (30 jours) ; le toast « Annuler » ou la corbeille peuvent le remettre. */
 export async function deleteDocument(userId: string, id: string) {
 	const r = await prisma.document.updateMany({
-		where: { id, userId, deletedAt: null },
+		where: { id, userId, deletedAt: null, folder: { deletedAt: null } },
 		data: { deletedAt: new Date() }
 	});
 	if (!r.count) throw new DomainError(404, 'Document introuvable');
 	// Ménage au passage (le cron hebdomadaire s'occupe du reste)
 	void purgeDeleted().catch(() => {});
-}
-
-export async function restoreDocument(userId: string, id: string) {
-	const r = await prisma.document.updateMany({
-		where: { id, userId, deletedAt: { not: null } },
-		data: { deletedAt: null }
-	});
-	if (!r.count) throw new DomainError(404, 'Document introuvable');
-}
-
-/** Ménage : documents supprimés depuis plus d'une heure (et leurs photos). */
-export async function purgeDeleted(hours = 1) {
-	const old = await prisma.document.findMany({
-		where: { deletedAt: { lt: new Date(Date.now() - hours * 3600_000) } },
-		select: { id: true, userId: true, imageId: true }
-	});
-	if (!old.length) return 0;
-	await prisma.document.deleteMany({ where: { id: { in: old.map((d) => d.id) } } });
-	for (const d of old) if (d.imageId) await dropImage(d.userId, d.imageId);
-	return old.length;
 }

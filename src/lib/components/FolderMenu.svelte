@@ -5,6 +5,7 @@
 	import { deleteFolder } from '$lib/folders-client';
 	import { plural } from '$lib/text';
 	import { showToast } from '$lib/toast.svelte';
+	import { restore } from '$lib/trash-client';
 	import ConfirmSheet from './ConfirmSheet.svelte';
 	import Icon from './Icon.svelte';
 	import Sheet from './Sheet.svelte';
@@ -31,9 +32,24 @@
 		try {
 			await deleteFolder(f.id);
 			confirm = null;
-			showToast({ title: 'Dossier supprimé', sub: f.name });
 			if (home) await goto(resolve('/'), { replaceState: true });
 			else await invalidateAll();
+			showToast({
+				title: 'Dossier dans la corbeille',
+				sub: f.name,
+				action: {
+					label: 'Annuler',
+					run: async () => {
+						try {
+							await restore({ kind: 'dossier', id: f.id });
+							await invalidateAll();
+							showToast({ title: 'Dossier remis', sub: f.name });
+						} catch (x) {
+							showToast({ tone: 'error', title: (x as Error).message });
+						}
+					}
+				}
+			});
 		} catch (x) {
 			showToast({ tone: 'error', title: (x as Error).message });
 		} finally {
@@ -68,8 +84,8 @@
 	open={!!confirm}
 	title="Supprimer « {confirm?.name} » ?"
 	text={confirm?.documents
-		? `Le dossier et ses ${plural(confirm.documents, 'document')} seront supprimés.`
-		: 'Le dossier sera supprimé. Il ne contient aucun document.'}
+		? `Le dossier et ses ${plural(confirm.documents, 'document')} iront dans la corbeille pendant 30 jours.`
+		: 'Il ira dans la corbeille pendant 30 jours. Il ne contient aucun document.'}
 	confirmLabel="Supprimer"
 	{busy}
 	onconfirm={remove}

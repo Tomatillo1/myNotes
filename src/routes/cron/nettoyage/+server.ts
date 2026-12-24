@@ -3,12 +3,12 @@ import { env } from '$env/dynamic/private';
 import { isCronAuthorized } from '$lib/server/cron';
 import { prisma } from '$lib/server/prisma';
 import { purgeExpiredRateLimits } from '$lib/server/rate-limit';
-import { purgeDeleted } from '$lib/server/services/documents';
+import { purgeDeleted } from '$lib/server/services/trash';
 import type { RequestHandler } from './$types';
 
 /**
  * Ménage hebdomadaire appelé par Vercel Cron (voir vercel.json) : compteurs de tentatives,
- * sessions expirées, jetons de mot de passe périmés, documents supprimés (passé le délai « Annuler »). Neon ne se met pas en pause comme
+ * sessions expirées, jetons de mot de passe périmés, corbeille de plus de 30 jours. Neon ne se met pas en pause comme
  * Supabase : pas besoin d'appel quotidien pour garder la base éveillée.
  * Sans CRON_SECRET configuré, toute requête est refusée.
  */

@@ -11,7 +11,7 @@ export const PATCH: RequestHandler = async ({ params, request, locals }) => {
 	return run(() => updateFolder(locals.user!.id, params.id, d));
 };
 
-/** Supprime un dossier et tout ce qu'il contient. */
+/** Met un dossier et ce qu'il contient à la corbeille (30 jours). */
 export const DELETE: RequestHandler = async ({ params, locals }) => {
 	if (!cuidSchema.safeParse(params.id).success) error(404, 'Dossier introuvable');
 	return run(() => deleteFolder(locals.user!.id, params.id));

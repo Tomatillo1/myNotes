@@ -31,7 +31,7 @@ export type LinkInput = { from: string; to: string; typeId: string; note?: strin
 
 async function ownDoc(userId: string, docId: string) {
 	const d = await prisma.document.findFirst({
-		where: { id: docId, userId, type: 'RELATIONS', deletedAt: null },
+		where: { id: docId, userId, type: 'RELATIONS', deletedAt: null, folder: { deletedAt: null } },
 		select: { id: true }
 	});
 	if (!d) throw new DomainError(404, 'Document introuvable');

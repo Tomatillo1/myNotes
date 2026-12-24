@@ -26,7 +26,9 @@ export async function scanText(
 	try {
 		const img = await prepare(file);
 		const { data } = await worker.recognize(img, {}, { text: true, blocks: true });
-		return tidy(data.blocks ? confidentText(data.blocks) : data.text);
+		const sure = data.blocks ? confidentText(data.blocks) : '';
+		// Rien d'assez sûr : on rend quand même ce qui a été lu (la relecture permet de corriger)
+		return tidy(sure.trim() ? sure : data.text);
 	} finally {
 		await worker.terminate();
 	}
@@ -74,12 +76,15 @@ async function prepare(file: Blob): Promise<HTMLCanvasElement> {
 		releaseImage(img);
 	}
 	const { width: w, height: h } = c;
+	// Fond = photo très floutée. Pas de ctx.filter (Safari / iPhone l'ignore : le fond était la
+	// photo elle-même, l'image devenait toute blanche et le scan ne trouvait plus rien) :
+	// réductions successives de moitié jusqu'à ~32-64 px, puis agrandissement lissé.
 	const bg = document.createElement('canvas');
 	bg.width = w;
 	bg.height = h;
 	const bx = bg.getContext('2d', { willReadFrequently: true })!;
-	bx.filter = `blur(${Math.round(Math.max(w, h) / 40)}px)`;
-	bx.drawImage(c, 0, 0);
+	bx.imageSmoothingQuality = 'high';
+	bx.drawImage(shrinkHalves(c, 32), 0, 0, w, h);
 	const B = bx.getImageData(0, 0, w, h).data;
 	const x = c.getContext('2d', { willReadFrequently: true })!;
 	const im = x.getImageData(0, 0, w, h);
@@ -91,6 +96,25 @@ async function prepare(file: Blob): Promise<HTMLCanvasElement> {
 	x.putImageData(im, 0, 0);
 	bg.width = bg.height = 0;
 	return c;
+}
+
+/** Réduit de moitié en moitié (lissé à chaque fois = flou large et propre) jusqu'à `target` px. */
+function shrinkHalves(c: HTMLCanvasElement, target: number): HTMLCanvasElement {
+	let src = c;
+	let w = c.width;
+	let h = c.height;
+	while (Math.max(w, h) / 2 >= target) {
+		w = Math.max(1, Math.round(w / 2));
+		h = Math.max(1, Math.round(h / 2));
+		const t = document.createElement('canvas');
+		t.width = w;
+		t.height = h;
+		const tx = t.getContext('2d')!;
+		tx.imageSmoothingQuality = 'high';
+		tx.drawImage(src, 0, 0, w, h);
+		src = t;
+	}
+	return src;
 }
 
 /** Gris qui rend le texte bleu (liens) aussi foncé que le noir. */

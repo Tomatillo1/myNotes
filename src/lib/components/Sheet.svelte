@@ -106,6 +106,45 @@
 		if (open) dy = 0;
 	});
 
+	// --- Pas de défilement derrière la feuille (sur iPhone, le doigt faisait bouger la page) ---
+	// Classe sur <html> tant qu'au moins une feuille est ouverte (feuilles empilées : compteur),
+	// et tout glissement hors de la partie défilante de la feuille est bloqué.
+	let overlay: HTMLDivElement | undefined = $state();
+	$effect(() => {
+		if (!open || !overlay) return;
+		const root = document.documentElement;
+		const n = Number(root.dataset.sheets ?? 0) + 1;
+		root.dataset.sheets = String(n);
+		root.classList.add('sheet-open');
+		const el = overlay;
+		const block = (e: TouchEvent) => {
+			if (!e.cancelable) return;
+			const t = e.target as HTMLElement;
+			const box = sheet;
+			if (t.closest('input[type="range"]')) return;
+			// Dans la feuille : on laisse défiler seulement si elle a de quoi défiler
+			if (box && box.contains(t)) {
+				let node: HTMLElement | null = t;
+				while (node && node !== box.parentElement) {
+					if (
+						node.scrollHeight > node.clientHeight + 1 &&
+						/auto|scroll/.test(getComputedStyle(node).overflowY)
+					)
+						return;
+					node = node.parentElement;
+				}
+			}
+			e.preventDefault();
+		};
+		el.addEventListener('touchmove', block, { passive: false });
+		return () => {
+			el.removeEventListener('touchmove', block);
+			const left = Number(root.dataset.sheets ?? 1) - 1;
+			root.dataset.sheets = String(Math.max(0, left));
+			if (left <= 0) root.classList.remove('sheet-open');
+		};
+	});
+
 	// --- Clavier du téléphone : la feuille reste dans la zone visible, au-dessus du clavier ---
 	// Safari (iPhone) ne réduit pas la page quand le clavier s'ouvre : il la décale et la recouvre.
 	// La couche de la feuille est donc fixée sur la zone réellement visible (visualViewport) :
@@ -214,6 +253,7 @@
 {#if open}
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 	<div
+		bind:this={overlay}
 		class="overlay"
 		class:kb={vvHeight !== null}
 		style:top={vvTop ? `${vvTop}px` : undefined}

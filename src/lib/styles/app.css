@@ -4539,3 +4539,21 @@
 		vertical-align: -2px;
 	}
 }
+
+@layer components {
+	/* Feuille ouverte : la page derrière ne défile plus */
+	html.sheet-open,
+	html.sheet-open body {
+		overflow: hidden;
+		overscroll-behavior: none;
+	}
+	html.sheet-open .content {
+		overflow: hidden;
+	}
+	.overlay {
+		overscroll-behavior: contain;
+	}
+	.sheet {
+		overscroll-behavior: contain;
+	}
+}

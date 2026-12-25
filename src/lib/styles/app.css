@@ -5515,3 +5515,23 @@
 		}
 	}
 }
+
+@layer components {
+	/* Toast : toujours devant une feuille ouverte (z-index 50), en haut pour laisser ses boutons */
+	.toast {
+		z-index: 60;
+	}
+	.toast.top {
+		position: fixed;
+		top: calc(env(safe-area-inset-top) + 12px);
+		bottom: auto;
+		animation: toast-top 0.25s ease-out backwards; /* tout de suite, il répond à un toucher */
+	}
+}
+
+@keyframes toast-top {
+	from {
+		opacity: 0;
+		transform: translateY(-16px);
+	}
+}

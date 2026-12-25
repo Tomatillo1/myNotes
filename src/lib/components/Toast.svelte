@@ -12,7 +12,13 @@
 
 {#if toast.current}
 	{#key toast.current.id}
-		<div class="toast" class:error={toast.current.tone} role="status" aria-live="polite">
+		<div
+			class="toast"
+			class:top={toast.current.top}
+			class:error={toast.current.tone}
+			role="status"
+			aria-live="polite"
+		>
 			<span class="toast-ico"
 				><Icon
 					name={toast.current.tone === 'offline'

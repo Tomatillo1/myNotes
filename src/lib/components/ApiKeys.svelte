@@ -13,6 +13,7 @@
 	let open = $state(false);
 	let name = $state('');
 	let made = $state<string | null>(null);
+	let copied = $state(false);
 	let err = $state<string | null>(null);
 	let busy = $state(false);
 	let target = $state<Key | null>(null);
@@ -46,6 +47,7 @@
 	async function copy() {
 		try {
 			await navigator.clipboard.writeText(made!);
+			copied = true;
 			showToast({ title: 'Clé copiée' });
 		} catch {
 			showToast({ tone: 'error', title: 'Copie impossible : sélectionne la clé à la main' });
@@ -54,6 +56,7 @@
 	function close() {
 		open = false;
 		made = null;
+		copied = false;
 	}
 	async function remove() {
 		const k = target!;
@@ -115,7 +118,9 @@
 		</p>
 		<code class="key-value">{made}</code>
 		<div class="sheet-actions">
-			<button type="button" class="btn btn-secondary" onclick={copy}>Copier</button>
+			<button type="button" class="btn btn-secondary" onclick={copy}
+				>{#if copied}<Icon name="check" />Copiée{:else}Copier{/if}</button
+			>
 			<button type="button" class="btn btn-primary" onclick={close}>C’est fait</button>
 		</div>
 	{:else}

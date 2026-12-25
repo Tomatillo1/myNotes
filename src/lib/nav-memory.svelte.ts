@@ -31,22 +31,24 @@ export function withFilters(path: ListPath, resolved: string): string {
 	return resolved + (navMemory.search[path] ?? '');
 }
 
+const FOLDER = /^\/dossiers\/[^/]+$/;
+
 function scroller(): HTMLElement | null {
 	return document.querySelector<HTMLElement>('main.content');
 }
 
 /** À appeler juste avant de quitter une page. */
 export function rememberScroll(url: URL) {
-	if (!isListPath(url.pathname)) return;
+	if (!isListPath(url.pathname) && !FOLDER.test(url.pathname)) return;
 	const el = scroller();
 	if (el) scrollByUrl[url.pathname + url.search] = el.scrollTop;
 }
 
-/** À appeler après chaque navigation. */
-export async function afterListNavigation(from: URL | null, to: URL) {
+/** À appeler après chaque navigation. Un dossier ne retrouve sa position qu'au retour (`back`). */
+export async function afterListNavigation(from: URL | null, to: URL, back = false) {
 	if (from) navMemory.inApp = true;
-	if (!isListPath(to.pathname)) return;
-	navMemory.search[to.pathname] = to.search;
+	if (isListPath(to.pathname)) navMemory.search[to.pathname] = to.search;
+	else if (!back || !FOLDER.test(to.pathname)) return;
 	// Changement de filtres sur la même liste : on garde le comportement actuel.
 	if (from?.pathname === to.pathname) return;
 	const y = scrollByUrl[to.pathname + to.search];

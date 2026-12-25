@@ -27,6 +27,8 @@ export function createAutosave(id: string, delay = 800) {
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	let retry: ReturnType<typeof setTimeout> | undefined;
 	let inflight: Promise<void> | null = null;
+	/** Page venue de la copie hors ligne : rien ne part avant d'avoir comparé avec le serveur */
+	let held = false;
 
 	const store = () => {
 		try {
@@ -40,7 +42,7 @@ export function createAutosave(id: string, delay = 800) {
 	async function flush(): Promise<void> {
 		clearTimeout(timer);
 		if (inflight) await inflight;
-		if (!Object.keys(pending).length) return;
+		if (held || !Object.keys(pending).length) return;
 		const batch = pending;
 		pending = {};
 		st.state = 'saving';
@@ -94,6 +96,10 @@ export function createAutosave(id: string, delay = 800) {
 		},
 		change,
 		flush,
+		hold(on: boolean) {
+			held = on;
+			if (!on) void flush();
+		},
 		destroy() {
 			flush();
 			clearTimeout(retry);

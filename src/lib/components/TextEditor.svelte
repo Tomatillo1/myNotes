@@ -28,6 +28,8 @@
 	 */
 	type Props = {
 		content: string;
+		/** Lecture seule (copie hors ligne) : pas de barre d'outils ni de clavier */
+		locked?: boolean;
 		onchange: (html: string) => void;
 		onscan: () => void;
 		/** L'éditeur est prêt (pour insérer le texte d'un scan). */
@@ -37,7 +39,7 @@
 		/** Titre du document, entre la barre et le texte. */
 		title: Snippet;
 	};
-	let { content, onchange, onscan, onready, head, title }: Props = $props();
+	let { content, locked = false, onchange, onscan, onready, head, title }: Props = $props();
 
 	let el: HTMLDivElement | undefined = $state();
 	let editor = $state<Editor | null>(null);
@@ -103,6 +105,11 @@
 			dead = true;
 			ed.destroy();
 		};
+	});
+
+	$effect(() => {
+		editor?.setEditable(!locked, false);
+		if (locked) panel = null;
 	});
 
 	/**
@@ -223,7 +230,7 @@
 	tabindex="-1"
 >
 	{@render head()}
-	<div class="toolbar">
+	<div class="toolbar" hidden={locked}>
 		<button
 			type="button"
 			class:on={panel === 'aa'}

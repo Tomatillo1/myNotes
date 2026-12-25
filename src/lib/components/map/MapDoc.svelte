@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { colorHex } from '$lib/folders';
 	import type { PinT, Place } from '$lib/map';
 	import { findPlaces, mapApi } from '$lib/map-client';
+	import { network } from '$lib/online.svelte';
 	import { showToast } from '$lib/toast.svelte';
 	import Icon from '../Icon.svelte';
 	import MapView from './MapView.svelte';
@@ -31,10 +31,6 @@
 	let preview = $state<Place | null>(null);
 	let move = $state<{ id: string; to: { lat: number; lng: number } | null } | null>(null);
 	let busy = $state(false);
-	let online = $state(true);
-	onMount(() => {
-		online = navigator.onLine;
-	});
 	const sel = $derived(pins.find((p) => p.id === selected));
 	const movingPin = $derived(pins.find((p) => p.id === move?.id));
 
@@ -65,7 +61,7 @@
 			} catch (x) {
 				if (mine.signal.aborted) return;
 				results = null;
-				searchErr = navigator.onLine ? (x as Error).message : 'La recherche demande une connexion';
+				searchErr = network.online ? (x as Error).message : 'La recherche demande une connexion';
 			}
 			if (ctl === mine) searching = false;
 		}, wait);
@@ -110,8 +106,6 @@
 	}
 </script>
 
-<svelte:window ononline={() => (online = true)} onoffline={() => (online = false)} />
-
 <div class="tree-wrap map-wrap">
 	<MapView
 		bind:this={view}
@@ -127,6 +121,14 @@
 			view?.reveal(id);
 		}}
 		onlong={(lat, lng) => {
+			if (!network.online) {
+				showToast({
+					title: 'Pas de connexion',
+					sub: 'Cette action a besoin d’internet',
+					tone: 'offline'
+				});
+				return;
+			}
 			selected = null;
 			preview = null;
 			form = { mode: 'new', lat, lng, name: '' };
@@ -183,7 +185,7 @@
 		</div>
 	{/if}
 
-	{#if !online}
+	{#if !network.online}
 		<p class="map-off">Carte indisponible hors connexion. Tes épingles sont dans « Liste ».</p>
 	{/if}
 

@@ -5415,3 +5415,103 @@
 		-webkit-user-select: all;
 	}
 }
+
+@layer components {
+	/* ---- Hors ligne : ce qui demande internet est pâli */
+	.is-offline
+		:is(
+			.fab,
+			.chip.dashed,
+			.api-card button,
+			.trash-back,
+			.trash-empty,
+			.pi-actions button,
+			.mc-actions button,
+			.home-empty .btn-primary,
+			.doc-empty button,
+			.tree-empty button
+		) {
+		opacity: 0.45;
+	}
+	.is-offline .tc-plus {
+		display: none;
+	}
+	.toolbar[hidden] {
+		display: none;
+	}
+	.copy-card {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 14px 16px;
+		border-radius: 14px;
+		background: var(--surface);
+	}
+	.copy-card .ico {
+		flex: none;
+		width: 20px;
+		height: 20px;
+		color: var(--text-muted);
+	}
+	.copy-card span {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+	}
+	.copy-card b {
+		font-size: 15px;
+		font-weight: 500;
+	}
+	.copy-card small {
+		color: var(--text-muted);
+		font-size: 13px;
+	}
+}
+
+/* ---- Passage d'une page à l'autre : court, léger, dans le sens de la navigation */
+::view-transition-old(root) {
+	animation: page-out 0.14s ease-in both;
+}
+::view-transition-new(root) {
+	animation: page-in 0.22s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+:root[data-nav='back']::view-transition-new(root) {
+	animation-name: page-in-back;
+}
+@keyframes page-out {
+	to {
+		opacity: 0;
+	}
+}
+@keyframes page-in {
+	from {
+		opacity: 0;
+		transform: translateX(18px);
+	}
+}
+@keyframes page-in-back {
+	from {
+		opacity: 0;
+		transform: translateX(-18px);
+	}
+}
+
+@layer components {
+	/* ---- Très petits téléphones (320 px) */
+	@media (max-width: 359px) {
+		.toolbar button {
+			flex: 1 1 0;
+			min-width: 0;
+		}
+		.trash-row {
+			flex-wrap: wrap;
+		}
+		.trash-row .fr-text {
+			flex-basis: 200px;
+		}
+		.trash-row .trash-back {
+			margin-left: auto;
+		}
+	}
+}

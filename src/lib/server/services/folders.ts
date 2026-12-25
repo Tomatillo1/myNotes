@@ -73,13 +73,18 @@ export async function listFolders(
 }
 
 /** Un dossier (le mien), et on note qu'il vient d'être ouvert (tri « Récents »). */
-export async function openFolder(userId: string, id: string): Promise<FolderSummary | null> {
+/** `touch` : compte comme une ouverture (tri « Récents ») ; pas pour la copie hors ligne. */
+export async function openFolder(
+	userId: string,
+	id: string,
+	touch = true
+): Promise<FolderSummary | null> {
 	const f = await prisma.folder.findFirst({
 		where: { id, userId, deletedAt: null },
 		select: folderSelect
 	});
 	if (!f) return null;
-	await prisma.folder.update({ where: { id }, data: { openedAt: new Date() } });
+	if (touch) await prisma.folder.update({ where: { id }, data: { openedAt: new Date() } });
 	return summary(f);
 }
 

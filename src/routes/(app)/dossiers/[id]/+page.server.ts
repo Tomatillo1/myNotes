@@ -12,7 +12,7 @@ export const load: PageServerLoad = async ({ params, locals, cookies, url }) => 
 	const t = url.searchParams.get('tri');
 	const sort: DocSort = t && t in DOC_SORTS ? (t as DocSort) : 'recents';
 	const [folder, tags, documents, folders] = await Promise.all([
-		openFolder(userId, params.id),
+		openFolder(userId, params.id, !url.searchParams.has('hors-ligne')),
 		listTags(userId),
 		listDocuments(userId, params.id, sort),
 		folderNames(userId)

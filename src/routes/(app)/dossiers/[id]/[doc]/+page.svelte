@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { beforeNavigate } from '$app/navigation';
+	import { beforeNavigate, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { createAutosave, readDraft } from '$lib/autosave.svelte';
+	import { network } from '$lib/online.svelte';
 	import { navMemory } from '$lib/nav-memory.svelte';
 	import { portal } from '$lib/portal';
 	import { scanText, warmOcr, type Quad } from '$lib/ocr';
@@ -42,6 +43,35 @@
 	let editorApi: EditorApi | null = null;
 	/** Venu de la recherche : personne, bulle ou épingle à montrer (?voir=) */
 	const start = page.url.searchParams.get('voir');
+
+	/**
+	 * Ouvert depuis la copie hors ligne : lecture seule, car le serveur a peut-être une version plus
+	 * récente. Au retour du réseau on compare : identique, on déverrouille ; sinon on recharge.
+	 */
+	// svelte-ignore state_referenced_locally
+	const path = `/dossiers/${data.folder.id}/${doc.id}`;
+	let locked = $state(false);
+	let comparing = false;
+	$effect(() => {
+		if (network.copies[path]) {
+			locked = true;
+			save.hold(true);
+		}
+		if (locked && network.online) void compare();
+	});
+	async function compare() {
+		if (comparing) return;
+		comparing = true;
+		try {
+			await invalidateAll();
+			if (network.copies[path] || !network.online) return;
+			if (data.doc.updatedAt !== doc.updatedAt) return location.reload();
+			locked = false;
+			save.hold(false);
+		} finally {
+			comparing = false;
+		}
+	}
 
 	onMount(() => {
 		save.start();
@@ -151,7 +181,9 @@
 			class="save-state"
 			class:warn={save.state === 'offline' || save.state === 'error'}
 			aria-live="polite"
-			>{#if save.state === 'saved'}<Icon name="check" />{/if}{STATUS[save.state]}</span
+			>{#if locked}Lecture seule{:else}{#if save.state === 'saved'}<Icon
+						name="check"
+					/>{/if}{STATUS[save.state]}{/if}</span
 		>
 		{#if doc.type === 'ARBRE'}
 			<button type="button" class="pill-btn fam-btn" onclick={() => (familiesOpen = true)}
@@ -185,6 +217,7 @@
 		maxlength="120"
 		placeholder="Sans titre"
 		aria-label="Titre du document"
+		readonly={locked}
 		bind:value={title}
 		oninput={() => {
 			grow(titleEl);
@@ -208,7 +241,10 @@
 	{#if doc.type === 'TEXTE'}
 		<TextEditor
 			content={doc.content}
-			onchange={(html) => save.change({ content: html })}
+			{locked}
+			onchange={(html) => {
+				if (!locked) save.change({ content: html });
+			}}
 			onscan={() => scanInput?.click()}
 			onready={(api) => (editorApi = api)}
 			head={docBar}
@@ -263,6 +299,7 @@
 			rows="2"
 			maxlength="2000"
 			placeholder="Ajoute une légende…"
+			readonly={locked}
 			bind:value={caption}
 			oninput={() => {
 				grow(capEl);
@@ -311,6 +348,7 @@
 			<button
 				type="button"
 				class="btn btn-primary"
+				data-local
 				disabled={!review.text.trim()}
 				onclick={() => closeReview(true)}>Ajouter au texte</button
 			>

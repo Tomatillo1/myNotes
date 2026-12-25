@@ -12,6 +12,8 @@
 	import { rememberView } from '$lib/folders-client';
 	import { holdKeyboard } from '$lib/keyboard';
 	import { longpress } from '$lib/longpress';
+	import { network } from '$lib/online.svelte';
+	import { showToast } from '$lib/toast.svelte';
 	import { plural } from '$lib/text';
 	import Avatar from '$lib/components/Avatar.svelte';
 	import FolderMenu from '$lib/components/FolderMenu.svelte';
@@ -32,6 +34,11 @@
 
 	/** Filtres et tri dans l'adresse : le retour arrière et le rechargement les gardent. */
 	function go(tags: string[], sort: FolderSort) {
+		if (!network.online && tags.length > 1) {
+			// La copie garde chaque tag seul, pas toutes leurs combinaisons
+			showToast({ title: 'Hors ligne : un seul tag à la fois', tone: 'offline' });
+			return;
+		}
 		const parts: string[] = [];
 		if (tags.length) parts.push(`tags=${tags.join(',')}`);
 		if (sort !== 'recents') parts.push(`tri=${sort}`);

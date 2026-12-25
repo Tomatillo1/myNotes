@@ -5,6 +5,8 @@
 	import { showToast } from '$lib/toast.svelte';
 	import { applyTheme, type ThemeName } from '$lib/theme';
 	import ApiKeys from '$lib/components/ApiKeys.svelte';
+	import OfflineCopy from '$lib/components/OfflineCopy.svelte';
+	import { stopCopy } from '$lib/offline-copy.svelte';
 	import Avatar from '$lib/components/Avatar.svelte';
 	import Field from '$lib/components/Field.svelte';
 	import Icon from '$lib/components/Icon.svelte';
@@ -142,6 +144,8 @@
 		>
 	</div>
 
+	<OfflineCopy />
+
 	<ApiKeys keys={data.keys} />
 
 	<button class="danger-link" type="button" onclick={() => ((deletePwd = ''), (sheet = 'delete'))}
@@ -154,12 +158,7 @@
 	<div class="big-icon danger"><Icon name="logout" /></div>
 	<h3>Se déconnecter ?</h3>
 	<p>Tu pourras te reconnecter à tout moment avec ton email.</p>
-	<form
-		method="POST"
-		action="/logout"
-		class="sheet-actions"
-		onsubmit={() => navigator.serviceWorker?.controller?.postMessage('clear-pages')}
-	>
+	<form method="POST" action="/logout" class="sheet-actions" onsubmit={stopCopy}>
 		<button class="btn btn-ghost" type="button" onclick={() => (sheet = null)}>Annuler</button>
 		<button class="btn btn-danger" type="submit">Se déconnecter</button>
 	</form>
@@ -181,7 +180,6 @@
 	<form
 		method="POST"
 		action="?/delete"
-		onsubmit={() => navigator.serviceWorker?.controller?.postMessage('clear-pages')}
 		use:enhance={() => {
 			busy = true;
 			return async ({ update }) => {

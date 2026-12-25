@@ -2,6 +2,7 @@
 	import { onMount, tick } from 'svelte';
 	import { relApi } from '$lib/relations-client';
 	import type { Graph } from '$lib/relations';
+	import { network } from '$lib/online.svelte';
 	import { showToast } from '$lib/toast.svelte';
 	import Icon from '../Icon.svelte';
 	import LineSample from './LineSample.svelte';
@@ -48,6 +49,15 @@
 	}
 
 	async function moved(moves: { id: string; x: number; y: number }[]) {
+		if (!network.online) {
+			graph = { ...graph, nodes: graph.nodes.map((n) => ({ ...n })) }; // la bulle revient à sa place
+			showToast({
+				title: 'Pas de connexion',
+				sub: 'Cette action a besoin d’internet',
+				tone: 'offline'
+			});
+			return;
+		}
 		const at = new Map(moves.map((m) => [m.id, m]));
 		graph = {
 			...graph,

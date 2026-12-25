@@ -131,9 +131,11 @@
 		const y0 = Math.min(...ys) - R - 8;
 		const y1 = Math.max(...ys) + R + 28;
 		const k = Math.max(
-			0.15,
+			0.02,
 			Math.min(1.1, (r.width - 16) / (x1 - x0), (r.height - TOP - BOTTOM) / (y1 - y0))
 		);
+		// Bulles très éloignées : on autorise le recul qu'il faut pour toutes les voir
+		zoom?.scaleExtent([Math.min(0.15, k), 3]);
 		apply(
 			r.width / 2 - ((x0 + x1) / 2) * k,
 			TOP + (r.height - TOP - BOTTOM) / 2 - ((y0 + y1) / 2) * k,
